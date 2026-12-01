@@ -58,6 +58,10 @@ DRIVER_ROUNDS = {("2026-11-18", 1), ("2026-11-22", 1), ("2026-11-22", 2),
 # como hoyo 10, el 2 como 11… hasta el 6 como 15. Se confirmó con la bandera: la del «10»
 # cae a 0 m de la del hoyo 1 en las demás rondas. En La Huerta el hoyo n > 9 es el n − 9.
 HOME_HOLES = 9
+# Salidas mal pegadas (dictado de Paulo): el golpe cuenta en la tarjeta, pero no entra a la
+# distancia del palo. Clave: (fecha, ronda del día, hoyo real). 1-dic: de las 4 salidas con
+# Driver solo la del hoyo 6 de la 2ª vuelta (177 m) salió bien; 52, 67 y 72 m fueron malas.
+MISHIT_TEE = {("2026-12-01", 1, 1), ("2026-12-01", 1, 6), ("2026-12-01", 2, 1)}
 # Rondas en que la salida de par 4 y 5 NO fue con el Driver: (fecha, ronda del día) → palo.
 # SECOND_CLUB: el palo del golpe que sigue a esa salida (el siguiente que registró el reloj).
 # 26-nov, las dos vueltas: salió con el Híbrido 4 y pegó el 2º golpe con la Madera 3
@@ -213,7 +217,7 @@ def main():
                         noted[x["shotOrder"]] = note[0]
                         x["meters"] = note[1]
                 tee_shot = driver_shot(sh) if int(pars[n - 1]) >= 4 else None
-                if tee_shot and not noted:
+                if tee_shot and not noted and (day, round_no, n) not in MISHIT_TEE:
                     noted[tee_shot["shotOrder"]] = TEE_CLUB.get((day, round_no), "Driver")
                     nxt = next((x for x in sh if x["shotOrder"] > tee_shot["shotOrder"]), None)
                     second = SECOND_CLUB.get((day, round_no))

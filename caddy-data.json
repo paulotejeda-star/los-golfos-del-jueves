@@ -1,6 +1,6 @@
 {
  "player": "Paulo Tejeda C",
- "updated": "2026-12-01T23:25+00:00",
+ "updated": "2026-12-01T23:32+00:00",
  "handicap": 46.69,
  "courseHandicap18": 26,
  "rounds": [
@@ -370,11 +370,11 @@
    "source": "estimado",
    "model": "M4",
    "dictated": {
-    "n": 19,
-    "median": 138,
+    "n": 16,
+    "median": 152,
     "best": 241,
     "byCourse": {
-     "La Huerta": 8,
+     "La Huerta": 5,
      "Punta Tiburón": 11
     }
    }
