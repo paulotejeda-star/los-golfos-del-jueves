@@ -50,7 +50,14 @@ EXCLUDE = {}
 DROP = {("2026-11-16", 2)}
 # Palos que dictó Paulo el 22-nov-2026, porque el reloj no los marcó. En estas rondas
 # salió con su Driver (M4) en los par 4 y par 5. Clave: (fecha, n-ésima ronda del día).
-DRIVER_ROUNDS = {("2026-11-18", 1), ("2026-11-22", 1), ("2026-11-22", 2)}
+# 1-dic, las dos vueltas: salió con el Driver (lo dictó el mismo día).
+DRIVER_ROUNDS = {("2026-11-18", 1), ("2026-11-22", 1), ("2026-11-22", 2),
+                 ("2026-12-01", 1), ("2026-12-01", 2)}
+# La Huerta es de 9 hoyos. Si Paulo arranca a media vuelta, el reloj sigue la numeración
+# como si fuera la segunda mitad de 18: el 1-dic salió del 7 y grabó 7, 8, 9 y luego el 1
+# como hoyo 10, el 2 como 11… hasta el 6 como 15. Se confirmó con la bandera: la del «10»
+# cae a 0 m de la del hoyo 1 en las demás rondas. En La Huerta el hoyo n > 9 es el n − 9.
+HOME_HOLES = 9
 # Rondas en que la salida de par 4 y 5 NO fue con el Driver: (fecha, ronda del día) → palo.
 # SECOND_CLUB: el palo del golpe que sigue a esa salida (el siguiente que registró el reloj).
 # 26-nov, las dos vueltas: salió con el Híbrido 4 y pegó el 2º golpe con la Madera 3
@@ -164,7 +171,8 @@ def main():
                 "pars": [int(p) for p in pars],
             }
         played = [h for h in sc["holes"] if h.get("strokes")]
-        par_played = sum(int(pars[h["number"] - 1]) for h in played)
+        real = (lambda num: (num - 1) % HOME_HOLES + 1) if home else (lambda num: num)
+        par_played = sum(int(pars[real(h["number"]) - 1]) for h in played)
         rounds.append({
             "date": sc.get("formattedStartTime", sc["startTime"])[:10],
             "holes": len(played),
@@ -187,14 +195,15 @@ def main():
         fairway = {h["number"]: h.get("fairwayShotOutcome") for h in sc["holes"]}
         where = "La Huerta" if home else (snap.get("name") or "").split(" Residencial")[0].replace("Tiburon", "Tiburón")
         for hs in shots.get("holeShots", []):
-            n = hs["holeNumber"]
+            raw = hs["holeNumber"]  # número que grabó el reloj (llave de strokes y fairway)
+            n = real(raw)  # hoyo real del campo
             pin = hs.get("pinPosition")
             sh = sorted(hs.get("shots") or [], key=lambda x: x["shotOrder"])
             # Solo en las rondas revisadas: el 4-nov un mismo hoyo se jugó dos veces con
             # más de 20 min de diferencia y este filtro borraría golpes reales.
             if driver_round:
                 sh = drop_stale(sh)
-            if not pin or not sh or not strokes.get(n):
+            if not pin or not sh or not strokes.get(raw):
                 continue
             if driver_round:
                 noted = {}
@@ -225,13 +234,13 @@ def main():
             holes.append({
                 "n": n,
                 "par": int(pars[n - 1]),
-                "strokes": strokes[n],
+                "strokes": strokes[raw],
                 "len": dist[0],
                 "tee": sh[0]["meters"],
                 "left": meters(sh[0]["endLoc"], pin),
                 "teeLie": sh[0]["endLoc"].get("lie"),
-                "inside": strokes[n] - long_shots,
-                "fairway": fairway.get(n),
+                "inside": strokes[raw] - long_shots,
+                "fairway": fairway.get(raw),
             })
 
     # Handicap de cancha (fórmula WHS) y par personal por hoyo
