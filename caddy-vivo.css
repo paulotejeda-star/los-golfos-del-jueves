@@ -10,7 +10,7 @@
 .cx-hcp { flex: none; text-align: right; font-size: .65rem; color: #94a3b8; line-height: 1.1; }
 .cx-hcp b { display: block; font-size: 1.05rem; color: #fbbf24; font-variant-numeric: tabular-nums; }
 
-.cx-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem; padding: .375rem .5rem calc(.375rem + env(safe-area-inset-bottom)); background: rgba(7, 23, 18, .98); border-top: 1px solid rgba(6, 95, 70, .8); }
+.cx-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr); gap: .25rem; padding: .375rem .5rem calc(.375rem + env(safe-area-inset-bottom)); background: rgba(7, 23, 18, .98); border-top: 1px solid rgba(6, 95, 70, .8); }
 .cx-nav button { min-height: 3.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; border: 0; border-radius: .75rem; background: transparent; color: #94a3b8; font-size: .72rem; font-weight: 700; cursor: pointer; }
 .cx-nav button span:first-child { font-size: 1.2rem; line-height: 1; }
 .cx-nav button[aria-current="page"] { background: #10b981; color: #052e22; }

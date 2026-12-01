@@ -14,8 +14,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/caddy.css" />
   <link rel="stylesheet" href="/caddy-vivo.css" />
+  <link rel="stylesheet" href="/caddy-reloj.css" />
   <script src="/caddy.js" defer></script>
   <script src="/caddy-vivo.js" defer></script>
+  <script src="/caddy-reloj.js" defer></script>
   <style>
     :root {
       --bg-main: #071712;
@@ -227,6 +229,7 @@
 
     <!-- PANTALLA PRINCIPAL: Caddy en vivo (la pinta caddy-vivo.js) -->
     <section id="view-vivo" aria-label="Caddy en vivo"></section>
+    <section id="view-reloj" class="hidden" aria-label="Mi reloj"></section>
 
     <!-- Mini Live Podium Bar (dentro de Puntajes) -->
     <section id="scoreLeaders" aria-label="Líderes en vivo" class="hidden bg-[#0d261e] border border-emerald-800/60 rounded-2xl p-3 shadow-md">
@@ -541,6 +544,7 @@
     <button type="button" data-view="vivo" aria-current="page"><span aria-hidden="true">🎯</span><span>En vivo</span></button>
     <button type="button" data-view="plan"><span aria-hidden="true">🧭</span><span>Mi plan</span></button>
     <button type="button" data-view="puntajes"><span aria-hidden="true">🏆</span><span>Puntajes</span></button>
+    <button type="button" data-view="reloj"><span aria-hidden="true">⌚</span><span>Mi reloj</span></button>
   </nav>
 
   <script>
@@ -1231,6 +1235,7 @@
       document.getElementById('caddyHeader').classList.toggle('hidden', inScore);
       document.getElementById('view-vivo').classList.toggle('hidden', view !== 'vivo');
       document.getElementById('tab-caddy').classList.toggle('hidden', view !== 'plan');
+      document.getElementById('view-reloj').classList.toggle('hidden', view !== 'reloj');
       ['capture', 'scorecard', 'hoyo19'].forEach((id) => {
         document.getElementById(`tab-${id}`).classList.toggle('hidden', !inScore || id !== scoreTab);
       });
@@ -1241,6 +1246,7 @@
       if (inScore) renderAll();
       if (view === 'vivo' && window.CaddyVivo) window.CaddyVivo.show();
       if (view === 'plan' && window.CaddyPTC) window.CaddyPTC.show();
+      if (view === 'reloj' && window.CaddyReloj) window.CaddyReloj.show();
       window.scrollTo({ top: 0 });
     }
     document.querySelectorAll('.cx-nav [data-view]').forEach((b) => {
