@@ -174,10 +174,13 @@
     options.sort((a, b) => ORDER[a.kind] - ORDER[b.kind]);
 
     const tips = [];
-    const right = api.summary().right;
-    if (h.danger === 'right') tips.push(`Peligro a la derecha y ${Math.round(right)}% de tus salidas se van para allá. Apunta al lado izquierdo.`);
-    else if (h.danger === 'left') tips.push('Peligro a la izquierda: apunta al centro.');
-    else if (isTee && info.par >= 4) tips.push(`Apunta al lado izquierdo: ${Math.round(right)}% de tus salidas se van a la derecha.`);
+    // El lado de tu falla lo da Garmin (teeMiss en caddy.js): si el peligro está de ese lado
+    // se apunta al contrario; si está del otro, al centro.
+    const miss = api.summary().miss;
+    const dangerSide = { right: 'derecha', left: 'izquierda' }[h.danger];
+    if (dangerSide && miss.side === dangerSide) tips.push(`Peligro a la ${dangerSide} y ${Math.round(miss.pct)}% de tus salidas se van para allá. Apunta al lado ${miss.aim}.`);
+    else if (dangerSide) tips.push(`Peligro a la ${dangerSide}: apunta al centro.`);
+    else if (isTee && info.par >= 4) tips.push(miss.side ? `Apunta al lado ${miss.aim}: ${Math.round(miss.pct)}% de tus salidas se van a la ${miss.side}.` : 'Apunta al centro del fairway.');
     if (live.wind === 'cruz') tips.push('Viento cruzado: apunta un poco hacia donde viene el viento.');
 
     // Juego del grupo: en hoyos para cuidar con peligro marcado, el Caddy pone la más segura

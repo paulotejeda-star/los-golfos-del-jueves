@@ -51,8 +51,11 @@ DROP = {("2026-11-16", 2)}
 # Palos que dictó Paulo el 22-nov-2026, porque el reloj no los marcó. En estas rondas
 # salió con su Driver (M4) en los par 4 y par 5. Clave: (fecha, n-ésima ronda del día).
 # 1-dic, las dos vueltas: salió con el Driver (lo dictó el mismo día).
+# 2-dic, las dos vueltas: Driver de salida y las 4 le salieron bien (dictado del mismo día;
+# lo peor de ese día fueron los approach). La 2ª vuelta arrancó en el hoyo 7.
 DRIVER_ROUNDS = {("2026-11-18", 1), ("2026-11-22", 1), ("2026-11-22", 2),
-                 ("2026-12-01", 1), ("2026-12-01", 2)}
+                 ("2026-12-01", 1), ("2026-12-01", 2),
+                 ("2026-12-02", 1), ("2026-12-02", 2)}
 # La Huerta es de 9 hoyos. Si Paulo arranca a media vuelta, el reloj sigue la numeración
 # como si fuera la segunda mitad de 18: el 1-dic salió del 7 y grabó 7, 8, 9 y luego el 1
 # como hoyo 10, el 2 como 11… hasta el 6 como 15. Se confirmó con la bandera: la del «10»
@@ -62,6 +65,12 @@ HOME_HOLES = 9
 # distancia del palo. Clave: (fecha, ronda del día, hoyo real). 1-dic: de las 4 salidas con
 # Driver solo la del hoyo 6 de la 2ª vuelta (177 m) salió bien; 52, 67 y 72 m fueron malas.
 MISHIT_TEE = {("2026-12-01", 1, 1), ("2026-12-01", 1, 6), ("2026-12-01", 2, 1)}
+# Salidas que el reloj no midió: grabó un solo golpe, de la salida a la bandera, y la tarjeta
+# trae más golpes. Ese «golpe» mide lo que mide el hoyo, no la salida: no entra a la distancia
+# del palo ni a las distancias del hoyo (los golpes de la tarjeta sí cuentan).
+# Clave: (fecha, ronda del día, hoyo real). 2-dic, 1ª vuelta, hoyo 1: 213 m de salida a
+# bandera con 5 golpes en la tarjeta.
+UNMEASURED_TEE = {("2026-12-02", 1, 1)}
 # Rondas en que la salida de par 4 y 5 NO fue con el Driver: (fecha, ronda del día) → palo.
 # SECOND_CLUB: el palo del golpe que sigue a esa salida (el siguiente que registró el reloj).
 # 26-nov, las dos vueltas: salió con el Híbrido 4 y pegó el 2º golpe con la Madera 3
@@ -209,7 +218,8 @@ def main():
                 sh = drop_stale(sh)
             if not pin or not sh or not strokes.get(raw):
                 continue
-            if driver_round:
+            unmeasured = (day, round_no, n) in UNMEASURED_TEE
+            if driver_round and not unmeasured:
                 noted = {}
                 for x in sh:
                     note = CLUB_NOTES.get((day, round_no, n, x["shotOrder"]))
@@ -228,7 +238,7 @@ def main():
                         dictated[noted[x["shotOrder"]]].append((x["meters"], where))
             if not home:
                 continue
-            for x in sh:
+            for x in ([] if unmeasured else sh):
                 if x.get("shotType") in ("TEE", "APPROACH", "LAYUP") and x.get("meters", 0) > 40:
                     full_shots.append(x["meters"])
                     if x.get("clubId"):
@@ -245,6 +255,7 @@ def main():
                 "teeLie": sh[0]["endLoc"].get("lie"),
                 "inside": strokes[raw] - long_shots,
                 "fairway": fairway.get(raw),
+                "unmeasured": unmeasured,
             })
 
     # Handicap de cancha (fórmula WHS) y par personal por hoyo
@@ -261,11 +272,12 @@ def main():
         by_hole[h["n"]].append(h)
     # Si el reloj marcó la salida tarde (p. ej. un hoyo de 74 m medido en 8 m), esa
     # ronda no sirve para distancias: se descarta la que mide menos del 70% de la
-    # mediana del hoyo. Los golpes sí cuentan.
+    # mediana del hoyo. Los golpes sí cuentan. Igual si el reloj no midió la salida
+    # (UNMEASURED_TEE).
     for H in by_hole.values():
         med = st.median(h["len"] for h in H)
         for h in H:
-            h["ok"] = h["len"] >= 0.7 * med
+            h["ok"] = not h["unmeasured"] and h["len"] >= 0.7 * med
 
     def group(par):
         H = [h for h in holes if h["par"] == par]

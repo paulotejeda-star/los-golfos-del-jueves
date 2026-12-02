@@ -25,6 +25,25 @@
   const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   const shortDate = (iso) => { const [, m, d] = iso.split('-'); return `${Number(d)}-${MONTHS[Number(m) - 1]}`; };
 
+  // Hacia dónde se van tus salidas según Garmin (sus últimas 10 rondas). Manda el lado con
+  // más fallas; si la diferencia es de menos de 10 puntos no hay lado y se apunta al centro.
+  // Hasta el 1-dic el consejo era fijo («fallas a la derecha»); el 2-dic Garmin ya marcaba
+  // 36% a la izquierda y 7% a la derecha, así que ahora sigue al dato.
+  function teeMiss() {
+    const f = (data && data.fairway) || {};
+    const r = f.percentFairwayRight || 0;
+    const l = f.percentFairwayLeft || 0;
+    if (Math.abs(r - l) < 10) return { side: null, aim: null, pct: Math.max(r, l) };
+    return r > l ? { side: 'derecha', aim: 'izquierdo', pct: r } : { side: 'izquierda', aim: 'derecho', pct: l };
+  }
+  // Frase de puntería para la salida de un par 4 o 5 (empieza en minúscula)
+  function aimText() {
+    const m = teeMiss();
+    return m.side
+      ? `apunta al lado ${m.aim} del fairway: ${pct(m.pct)} de tus salidas se van a la ${m.side}`
+      : 'apunta al centro del fairway: tus salidas fallan parejo a los dos lados';
+  }
+
   // ---------- animación de números ----------
   function countUp(el, to, decimals, ms) {
     if (!el) return;
@@ -88,23 +107,44 @@
         <text x="96" y="30" fill="#fb7185" font-size="10" font-weight="700">globo: rebota y se pasa</text>
         <text x="20" y="112" fill="#052e22" font-size="10" font-weight="800" dx="110">rodada: hierro 8</text>
       </svg>`,
-    // Par 4: apunta a la izquierda porque fallas a la derecha
-    par4: () => `
-      <svg viewBox="0 0 300 120" class="cd-scene" role="img" aria-label="Apuntar al lado izquierdo del fairway">
+    // Par 4: apunta al lado contrario de tu falla (ver teeMiss). El hoyo se juega de izquierda a
+    // derecha de la pantalla, así que la izquierda del jugador queda arriba; si la falla es a
+    // la izquierda el dibujo se voltea de arriba abajo, y sin lado claro la línea va al centro.
+    par4: () => {
+      const m = teeMiss();
+      const up = m.side !== 'izquierda'; // true: se apunta arriba (izquierda del jugador)
+      const y = (v) => (up ? v : 120 - v);
+      const k = up ? 1 : -1;
+      const bg = `
         <rect x="0" y="0" width="300" height="120" fill="#0a2019"/>
         <path d="M20 60 C90 20 200 20 280 60 C200 100 90 100 20 60 Z" fill="#14532d" opacity=".25"/>
         <rect x="20" y="40" width="250" height="40" rx="20" fill="#166534" opacity=".7"/>
         <ellipse cx="272" cy="60" rx="20" ry="16" fill="#22c55e"/>
-        <circle cx="276" cy="60" r="2.5" fill="#052e22"/>
-        <line x1="30" y1="60" x2="140" y2="44" stroke="#fef3c7" stroke-width="1.5" stroke-dasharray="3 4"/>
-        <path d="M140 44 l-9 -1 l5 7 Z" fill="#fef3c7"/>
-        <path d="M30 60 Q100 32 150 64" fill="none" stroke="#34d399" stroke-width="1.5" class="cd-dash"/>
-        <path d="M30 60 Q100 60 150 96" fill="none" stroke="#fb7185" stroke-width="1.5" class="cd-dash"/>
-        ${ball('M30 60 Q100 60 150 96', '#fb7185', 2.4, 0)}
-        ${ball('M30 60 Q100 32 150 64', '#34d399', 2.4, 1.2)}
-        <text x="96" y="30" fill="#fef3c7" font-size="10" font-weight="700">mira aquí (izquierda)</text>
-        <text x="156" y="104" fill="#fb7185" font-size="10" font-weight="700">tu falla: derecha</text>
-      </svg>`,
+        <circle cx="276" cy="60" r="2.5" fill="#052e22"/>`;
+      if (!m.side) {
+        return `
+      <svg viewBox="0 0 300 120" class="cd-scene" role="img" aria-label="Apuntar al centro del fairway">${bg}
+        <line x1="30" y1="60" x2="140" y2="60" stroke="#fef3c7" stroke-width="1.5" stroke-dasharray="3 4"/>
+        <path d="M140 60 l-8 -4 l0 8 Z" fill="#fef3c7"/>
+        <path d="M30 60 Q100 44 160 60" fill="none" stroke="#34d399" stroke-width="1.5" class="cd-dash"/>
+        ${ball('M30 60 Q100 44 160 60', '#34d399', 2.4, 0)}
+        <text x="96" y="30" fill="#fef3c7" font-size="10" font-weight="700">mira al centro del fairway</text>
+      </svg>`;
+      }
+      const good = `M30 60 Q100 ${y(32)} 150 ${y(64)}`;
+      const bad = `M30 60 Q100 60 150 ${y(96)}`;
+      return `
+      <svg viewBox="0 0 300 120" class="cd-scene" role="img" aria-label="Apuntar al lado ${m.aim} del fairway">${bg}
+        <line x1="30" y1="60" x2="140" y2="${y(44)}" stroke="#fef3c7" stroke-width="1.5" stroke-dasharray="3 4"/>
+        <path d="M140 ${y(44)} l-9 ${-1 * k} l5 ${7 * k} Z" fill="#fef3c7"/>
+        <path d="${good}" fill="none" stroke="#34d399" stroke-width="1.5" class="cd-dash"/>
+        <path d="${bad}" fill="none" stroke="#fb7185" stroke-width="1.5" class="cd-dash"/>
+        ${ball(bad, '#fb7185', 2.4, 0)}
+        ${ball(good, '#34d399', 2.4, 1.2)}
+        <text x="96" y="${up ? 30 : 98}" fill="#fef3c7" font-size="10" font-weight="700">mira aquí (${m.aim === 'izquierdo' ? 'izquierda' : 'derecha'})</text>
+        <text x="156" y="${up ? 104 : 20}" fill="#fb7185" font-size="10" font-weight="700">tu falla: ${m.side}</text>
+      </svg>`;
+    },
     // Control de daños: sacar de lado en vez de arriesgar
     damage: () => `
       <svg viewBox="0 0 300 120" class="cd-scene" role="img" aria-label="Sacar la bola a lo seguro">
@@ -431,12 +471,11 @@
 
   // ---------- consejos ----------
   function holeTip(h) {
-    const right = data.fairway && data.fairway.percentFairwayRight;
     if (h.par === 4) {
       const s = holeSteps(h);
       const first = s[0] && /^(Driver|Híbrido)/.test(s[0].club) ? `Salida con ${/^Driver/.test(s[0].club) ? 'tu' : 'el'} ${s[0].club} a ${mYd(s[0].shot)}` : 'Salida recta';
       const last = s.length ? s[s.length - 1].club.replace(/^Chip/, 'chip') : 'un palo más';
-      return `${first} y al green con ${last}. Apunta al lado izquierdo: ${pct(right)} de tus salidas se van a la derecha. Si haces ${metaOf(h)}, ganaste el hoyo contra tu handicap.`;
+      return `${first} y al green con ${last}. ${cap1(aimText())}. Si haces ${metaOf(h)}, ganaste el hoyo contra tu handicap.`;
     }
     const short = (h.len || 0) - (h.tee || 0);
     // En los hoyos para atacar del grupo se tira a la bandera; en los demás, al centro
@@ -456,13 +495,15 @@
   function render(root) {
     const d = data;
     const sv = d.savings;
+    const miss = teeMiss();
     const plays = [
       { key: 'short', icon: '🎯', title: 'Dentro de 30 m: rueda, no vueles', save: sv.short,
         why: `Desde 30 m (33 yd) usas ${fmt1(d.par3.insideAvg)} golpes en los par 3. Un buen jugador de tu nivel usa 3. Chipper con golpe de putt y a embocar.` },
       { key: 'tee3', icon: '🏌️', title: 'Par 3: un palo más', save: sv.tee3,
         why: `Tus salidas promedian ${mYd(d.par3.teeDist)} en hoyos de ${mYd(d.par3.holeLen)}. Solo ${d.par3.teeOnGreen} de ${d.par3.n} cayeron en green; ${d.par3.teeRough} se fueron al rough.` },
-      { key: 'par4', icon: '↖️', title: 'Par 4: salida en juego y wedge, apunta a la izquierda', save: sv.par4,
-        why: `Promedias ${fmt1(d.par4.avgStrokes)} golpes en los par 4. ${pct(d.fairway.percentFairwayRight)} de tus salidas fallan a la derecha y ${pct(d.fairway.percentFairwayLeft)} a la izquierda.` },
+      { key: 'par4', icon: !miss.side ? '⬆️' : miss.aim === 'izquierdo' ? '↖️' : '↗️',
+        title: `Par 4: salida en juego y wedge, apunta ${!miss.side ? 'al centro' : miss.aim === 'izquierdo' ? 'a la izquierda' : 'a la derecha'}`, save: sv.par4,
+        why: `Promedias ${fmt1(d.par4.avgStrokes)} golpes en los par 4. En tus últimas 10 rondas, ${pct(d.fairway.percentFairwayHit)} de tus salidas cayeron en fairway, ${pct(d.fairway.percentFairwayLeft)} se fueron a la izquierda y ${pct(d.fairway.percentFairwayRight)} a la derecha.` },
       { key: 'damage', icon: '🛟', title: 'Control de daños: nada de golpes de héroe', save: sv.damage,
         why: `${d.blowups} de tus ${d.holesWithShots} hoyos terminaron en 4 o más sobre par. Desde problemas, saca de lado al fairway y olvida el árbol.` },
     ].filter((p) => p.save > 0);
@@ -923,14 +964,13 @@
     return longHoleSteps(h.len, labels);
   }
   function courseTip(h, ch) {
-    const right = data.fairway && data.fairway.percentFairwayRight;
     const extra = h.personalPar - h.par;
     const hard = h.index <= 3 ? `Es de los más difíciles (ventaja ${h.index}): aquí el handicap te da ${extra} golpes, así que ${h.personalPar} es un buen hoyo. ` : '';
     const steps = h.steps.length;
     const sg = `desde 30 m gastas ${fmt1(shortGame())} golpes (tu promedio en Garmin)`;
     if (h.par === 3 && steps === 1) return `${hard}Un solo golpe al centro del green, no a la bandera; ${sg}: ${fmt1(h.caddy)} golpes. Si fallas, que sea corto y al frente, donde el chip es fácil.`;
     if (h.par === 3) return `${hard}Par 3 largo para tu bolsa: no lo fuerces con madera. Deja la bola al frente del green y entra rodando; ${sg}: ${fmt1(h.caddy)}.`;
-    return `${hard}${h.full} golpe${h.full === 1 ? '' : 's'} completo${h.full === 1 ? '' : 's'} hasta el green y ${sg}: ${fmt1(h.caddy)}. ${h.steps[0] && /^Driver/.test(h.steps[0].club) ? 'Sal con el M4' : 'Sal recto'} y apunta al lado izquierdo del fairway: ${pct(right || 0)} de tus salidas se van a la derecha. Tu meta con handicap es ${h.personalPar}.`;
+    return `${hard}${h.full} golpe${h.full === 1 ? '' : 's'} completo${h.full === 1 ? '' : 's'} hasta el green y ${sg}: ${fmt1(h.caddy)}. ${h.steps[0] && /^Driver/.test(h.steps[0].club) ? 'Sal con el M4' : 'Sal recto'} y ${aimText()}. Tu meta con handicap es ${h.personalPar}.`;
   }
 
   function renderSwitch(box) {
@@ -1178,7 +1218,7 @@
     summary() {
       const best = data.rounds.filter((r) => r.holes === 9 && !r.excluded && !r.course)
         .reduce((b, r) => (!b || r.strokes < b.strokes ? r : b), null);
-      return { handicap: fmt1(data.handicap), best9: best ? best.strokes : null, right: (data.fairway && data.fairway.percentFairwayRight) || 0 };
+      return { handicap: fmt1(data.handicap), best9: best ? best.strokes : null, miss: teeMiss() };
     },
     courses() {
       const huerta = { key: 'huerta', name: data.course.name, short: 'La Huerta', factor: 1,

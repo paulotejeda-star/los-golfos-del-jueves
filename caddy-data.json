@@ -1,6 +1,6 @@
 {
  "player": "Paulo Tejeda C",
- "updated": "2026-12-01T23:32+00:00",
+ "updated": "2026-12-02T22:33+00:00",
  "handicap": 46.69,
  "courseHandicap18": 26,
  "rounds": [
@@ -161,10 +161,26 @@
    "par": 29,
    "overPerHole": 1.22,
    "longest": 177
+  },
+  {
+   "date": "2026-12-02",
+   "holes": 9,
+   "strokes": 50,
+   "par": 29,
+   "overPerHole": 2.33,
+   "longest": 213
+  },
+  {
+   "date": "2026-12-02",
+   "holes": 9,
+   "strokes": 50,
+   "par": 29,
+   "overPerHole": 2.33,
+   "longest": 182
   }
  ],
- "numRounds": 18,
- "holesWithShots": 132,
+ "numRounds": 20,
+ "holesWithShots": 149,
  "course": {
   "name": "La Huerta Golf & Hotel",
   "city": "Zerezotla",
@@ -176,29 +192,29 @@
  "par9": 29,
  "avg9": 47.0,
  "fairway": {
-  "percentFairwayLeft": 33.33,
-  "percentFairwayRight": 33.33,
-  "percentFairwayHit": 33.33
+  "percentFairwayLeft": 35.71,
+  "percentFairwayRight": 7.14,
+  "percentFairwayHit": 57.14
  },
  "strokesGained": [
   {
    "key": "DRIVE",
    "name": "Salida",
-   "you": -0.38,
+   "you": -0.5,
    "group": -0.46,
    "trend": "UNKNOWN"
   },
   {
    "key": "APPROACH",
    "name": "Aproximación",
-   "you": -0.34,
+   "you": -0.37,
    "group": -0.48,
    "trend": "EVEN"
   },
   {
    "key": "CHIP",
    "name": "Chip",
-   "you": -0.45,
+   "you": -0.55,
    "group": -0.51,
    "trend": "DOWN"
   },
@@ -212,46 +228,46 @@
   {
    "key": "BUNKER",
    "name": "Bunker",
-   "you": -0.57,
+   "you": -0.55,
    "group": -0.43,
    "trend": "UNKNOWN"
   },
   {
    "key": "RECOVERY",
    "name": "Recuperación",
-   "you": -0.18,
+   "you": -0.17,
    "group": -0.35,
    "trend": "DOWN"
   }
  ],
  "par3": {
-  "n": 104,
-  "avgStrokes": 4.88,
+  "n": 117,
+  "avgStrokes": 4.94,
   "holeLen": 94.0,
-  "teeDist": 74.0,
-  "leftToPin": 24.0,
-  "teeOnGreen": 28,
-  "teeRough": 48,
-  "teeBunker": 5,
-  "insideAvg": 3.44
+  "teeDist": 73.0,
+  "leftToPin": 25.0,
+  "teeOnGreen": 30,
+  "teeRough": 54,
+  "teeBunker": 6,
+  "insideAvg": 3.49
  },
  "par4": {
-  "n": 28,
-  "avgStrokes": 6.14,
+  "n": 32,
+  "avgStrokes": 6.12,
   "holeLen": 213.0,
-  "teeDist": 78.0,
-  "leftToPin": 146.0,
+  "teeDist": 85.0,
+  "leftToPin": 140.0,
   "teeOnGreen": 0,
   "teeRough": 16,
   "teeBunker": 0,
-  "insideAvg": 2
+  "insideAvg": 2.21
  },
- "blowups": 13,
+ "blowups": 15,
  "savings": {
   "tee3": 0.9,
-  "short": 3.1,
-  "par4": 1.3,
-  "damage": 1.3
+  "short": 3.4,
+  "par4": 1.2,
+  "damage": 1.4
  },
  "plan": [
   {
@@ -262,9 +278,9 @@
    "len": 215,
    "avg": 5.6,
    "best": 4,
-   "times": 12,
-   "tee": 70.0,
-   "inside": 1.6
+   "times": 14,
+   "tee": 76.0,
+   "inside": 1.8
   },
   {
    "n": 2,
@@ -272,23 +288,23 @@
    "index": 16,
    "personalPar": 4,
    "len": 75,
-   "avg": 4.8,
+   "avg": 4.7,
    "best": 3,
-   "times": 16,
-   "tee": 71.0,
-   "inside": 3.5
+   "times": 18,
+   "tee": 72.0,
+   "inside": 3.4
   },
   {
    "n": 3,
    "par": 3,
    "index": 6,
    "personalPar": 5,
-   "len": 112,
-   "avg": 5.4,
+   "len": 113,
+   "avg": 5.3,
    "best": 3,
-   "times": 13,
-   "tee": 72.0,
-   "inside": 3.6
+   "times": 15,
+   "tee": 73.0,
+   "inside": 3.5
   },
   {
    "n": 4,
@@ -296,11 +312,11 @@
    "index": 18,
    "personalPar": 4,
    "len": 73,
-   "avg": 4.8,
+   "avg": 5.4,
    "best": 3,
-   "times": 15,
-   "tee": 59.0,
-   "inside": 3.3
+   "times": 17,
+   "tee": 54.0,
+   "inside": 3.7
   },
   {
    "n": 5,
@@ -310,9 +326,9 @@
    "len": 97,
    "avg": 4.8,
    "best": 3,
-   "times": 15,
-   "tee": 68.0,
-   "inside": 3.2
+   "times": 17,
+   "tee": 71.0,
+   "inside": 3.3
   },
   {
    "n": 6,
@@ -322,19 +338,19 @@
    "len": 210,
    "avg": 6.6,
    "best": 4,
-   "times": 16,
-   "tee": 82.0,
-   "inside": 2.2
+   "times": 18,
+   "tee": 92.0,
+   "inside": 2.4
   },
   {
    "n": 7,
    "par": 3,
    "index": 10,
    "personalPar": 4,
-   "len": 100,
+   "len": 98,
    "avg": 5,
    "best": 3,
-   "times": 16,
+   "times": 17,
    "tee": 89.0,
    "inside": 3.6
   },
@@ -346,8 +362,8 @@
    "len": 86,
    "avg": 4.7,
    "best": 3,
-   "times": 15,
-   "tee": 81.0,
+   "times": 17,
+   "tee": 78.0,
    "inside": 3.4
   },
   {
@@ -355,11 +371,11 @@
    "par": 3,
    "index": 8,
    "personalPar": 5,
-   "len": 107,
+   "len": 108,
    "avg": 4.8,
    "best": 4,
-   "times": 14,
-   "tee": 73.0,
+   "times": 16,
+   "tee": 72.0,
    "inside": 3.4
   }
  ],
@@ -370,11 +386,11 @@
    "source": "estimado",
    "model": "M4",
    "dictated": {
-    "n": 16,
-    "median": 152,
+    "n": 19,
+    "median": 151,
     "best": 241,
     "byCourse": {
-     "La Huerta": 5,
+     "La Huerta": 8,
      "Punta Tiburón": 11
     }
    }
@@ -455,11 +471,11 @@
   }
  ],
  "fullShots": {
-  "n": 140,
-  "p50": 76,
-  "p75": 94,
-  "p90": 110,
-  "max": 177
+  "n": 156,
+  "p50": 79,
+  "p75": 95,
+  "p90": 113,
+  "max": 182
  },
  "puttsTracked": false
 }
