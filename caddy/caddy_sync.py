@@ -48,6 +48,9 @@ EXCLUDE = {}
 # Caddy. El handicap sigue como lo da Garmin. Clave: (fecha, n-ésima ronda de ese día).
 # 16-nov, 2ª: la jugó otra persona con el reloj de Paulo; él pidió quitarla (25-nov).
 DROP = {("2026-11-16", 2)}
+# Vueltas en que Paulo siguió el plan del Caddy al pie de la letra (dictado de Paulo).
+# Clave: (fecha, n-ésima ronda del día) → nota. 12-dic, 2ª vuelta: 43 golpes contra 53 de la 1ª.
+FOLLOWED_PLAN = {("2026-12-12", 2): "seguiste el plan al pie de la letra"}
 # Palos que dictó Paulo el 22-nov-2026, porque el reloj no los marcó. En estas rondas
 # salió con su Driver (M4) en los par 4 y par 5. Clave: (fecha, n-ésima ronda del día).
 # 1-dic, las dos vueltas: salió con el Driver (lo dictó el mismo día).
@@ -196,6 +199,7 @@ def main():
             **({} if home else {"course": snap.get("name"), "tee": sc.get("teeBox"),
                                  "perHole": [h.get("strokes") for h in sorted(sc["holes"], key=lambda h: h["number"])]}),
             **({"excluded": skip} if skip else {}),
+            **({"followedPlan": FOLLOWED_PLAN[(day, per_day[day])]} if (day, per_day[day]) in FOLLOWED_PLAN else {}),
         })
         round_no = per_day[day]
         driver_round = (day, round_no) in DRIVER_ROUNDS or (day, round_no) in TEE_CLUB

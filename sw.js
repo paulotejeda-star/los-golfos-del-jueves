@@ -1,4 +1,4 @@
-const CACHE_NAME = 'golfos-jueves-v7';
+const CACHE_NAME = 'golfos-jueves-v8';
 const TAILWIND_URL = 'https://cdn.tailwindcss.com/';
 const ASSETS = [
   '/',
