@@ -9,6 +9,7 @@
 .cx-subtitle { font-size: .7rem; color: #6ee7b7; }
 .cx-hcp { flex: none; text-align: right; font-size: .65rem; color: #94a3b8; line-height: 1.1; }
 .cx-hcp b { display: block; font-size: 1.05rem; color: #fbbf24; font-variant-numeric: tabular-nums; }
+.cx-hcp-ch { display: block; font-size: .58rem; color: #64748b; margin-top: 1px; }
 
 .cx-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr); gap: .25rem; padding: .375rem .5rem calc(.375rem + env(safe-area-inset-bottom)); background: rgba(7, 23, 18, .98); border-top: 1px solid rgba(6, 95, 70, .8); }
 .cx-nav button { min-height: 3.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; border: 0; border-radius: .75rem; background: transparent; color: #94a3b8; font-size: .72rem; font-weight: 700; cursor: pointer; }
@@ -42,7 +43,7 @@
 .vv-h { font-size: 1.75rem; line-height: 1.05; font-weight: 900; color: #fff; }
 .vv-sub { margin-top: .125rem; font-size: .8rem; font-weight: 600; color: #a7f3d0; font-variant-numeric: tabular-nums; }
 
-.vv-strip { display: flex; gap: .375rem; overflow-x: auto; padding: .625rem .125rem .25rem; scrollbar-width: none; }
+.vv-strip { display: flex; gap: .5rem; overflow-x: auto; padding: .8rem .5rem .75rem .125rem; scrollbar-width: none; }
 .vv-strip::-webkit-scrollbar { display: none; }
 .vv-dot { flex: none; width: 2.375rem; height: 2.375rem; border-radius: .625rem; border: 1px solid #1f4d3d; background: #0a2019; color: #cbd5e1; font-size: .82rem; font-weight: 800; cursor: pointer; }
 .vv-dot.good { background: rgba(16, 185, 129, .25); color: #6ee7b7; border-color: #10b981; }
@@ -55,6 +56,12 @@
 .vv-mode-ataca { background: rgba(245, 158, 11, .12); border-color: rgba(245, 158, 11, .6); color: #fde68a; }
 .vv-mode-centro { background: rgba(16, 185, 129, .10); border-color: rgba(16, 185, 129, .5); color: #a7f3d0; }
 .vv-mode-cuida { background: rgba(56, 189, 248, .10); border-color: rgba(56, 189, 248, .5); color: #bae6fd; }
+.vv-mode-largo { background: rgba(167, 139, 250, .10); border-color: rgba(167, 139, 250, .5); color: #ddd6fe; }
+/* Marcas de la tira (7-dic): 🛡️ cuida arriba, ⛳ par 3 largo abajo */
+.vv-dot { position: relative; }
+.vv-flag { position: absolute; right: -.45rem; font-size: .85rem; line-height: 1; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
+.vv-flag-top { top: -.55rem; }
+.vv-flag-bot { bottom: -.55rem; }
 
 .vv-stats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .375rem; margin-top: .625rem; text-align: center; }
 .vv-stats > div { padding: .4375rem .125rem; border-radius: .625rem; background: #0a2019; min-width: 0; }

@@ -1,5 +1,5 @@
 {
- "note": "Tarjetas oficiales (par, ventaja y yardas por salida) de golfpass.com, 17-nov-2026. Los campos sin rondas en Garmin usan esta tarjeta + tu handicap + tu bolsa.",
+ "note": "Tarjetas oficiales (par, ventaja y yardas por salida) de golfpass.com, 17-nov-2026. Los campos sin rondas en Garmin usan esta tarjeta + tu handicap + tu bolsa. El Coral (Ixtapaluca) se sumó el 7-dic-2026 con la tarjeta de golfpass.com y la ventaja por hoyo que coincide en Hole19, Golfify y AllSquare.",
  "courses": [
   {
    "key": "tiburon",
@@ -530,6 +530,140 @@
       433,
       167,
       396
+     ]
+    }
+   ]
+  },
+  {
+   "key": "coral",
+   "name": "El Coral · Coral Golf Resort",
+   "city": "Ixtapaluca, Edo. de México (km 29.8 de la México-Puebla)",
+   "source": "golfpass.com/courses/22611; la ventaja por hoyo es la de hole19golf.com, golfify.io y allsquaregolf.com, que coinciden",
+   "garmin": "Coral",
+   "groupTee": "White",
+   "distNote": "A 2,373 m de altura, unos 240 m más arriba que La Huerta: la bola vuela casi igual que en Puebla (1 a 2% más), así que el plan no ajusta tus palos.",
+   "notes": [
+    "Las blancas de aquí (6,283 yd) miden 86 yd menos que las blancas de Punta Tiburón (6,369 yd), y las amarillas (5,535 yd) 326 yd menos que las de allá (5,861 yd). En Tiburón hiciste 123 con la bola volando cerca de 10% menos; aquí vuela como en Puebla.",
+    "Las reseñas de jugadores (Hole19 y Programa Destinos México) lo describen ondulado, bien cuidado y con greens rápidos: de lejos, el primer putt es para dejarla cerca, no para meterla.",
+    "No hay un mapa público con el agua, las barrancas o el fuera de límites de cada hoyo. Antes de cada salida aprieta DOWN en el reloj: ves los obstáculos y dónde dejarla antes (pestaña Mi reloj)."
+   ],
+   "index": [
+    13,
+    3,
+    11,
+    7,
+    15,
+    17,
+    9,
+    1,
+    5,
+    14,
+    10,
+    12,
+    8,
+    2,
+    16,
+    4,
+    18,
+    6
+   ],
+   "pars": [
+    4,
+    3,
+    5,
+    4,
+    4,
+    3,
+    5,
+    4,
+    4,
+    5,
+    4,
+    4,
+    3,
+    5,
+    3,
+    4,
+    4,
+    4
+   ],
+   "tees": [
+    {
+     "name": "Yellow",
+     "es": "Amarillas",
+     "rating": 66.9,
+     "slope": 118,
+     "yd": [
+      305,
+      144,
+      488,
+      353,
+      276,
+      106,
+      449,
+      340,
+      287,
+      450,
+      303,
+      320,
+      158,
+      516,
+      161,
+      349,
+      252,
+      278
+     ]
+    },
+    {
+     "name": "White",
+     "es": "Blancas",
+     "rating": 69.8,
+     "slope": 135,
+     "yd": [
+      354,
+      201,
+      554,
+      369,
+      296,
+      151,
+      508,
+      384,
+      305,
+      486,
+      362,
+      347,
+      204,
+      551,
+      188,
+      365,
+      294,
+      364
+     ]
+    },
+    {
+     "name": "Blue",
+     "es": "Azules",
+     "rating": 72.1,
+     "slope": 141,
+     "yd": [
+      380,
+      231,
+      563,
+      393,
+      327,
+      167,
+      533,
+      413,
+      373,
+      535,
+      385,
+      370,
+      221,
+      581,
+      207,
+      381,
+      316,
+      382
      ]
     }
    ]

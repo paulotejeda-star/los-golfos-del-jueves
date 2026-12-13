@@ -1,4 +1,4 @@
-const CACHE_NAME = 'golfos-jueves-v8';
+const CACHE_NAME = 'golfos-jueves-v13';
 const TAILWIND_URL = 'https://cdn.tailwindcss.com/';
 const ASSETS = [
   '/',
@@ -17,7 +17,8 @@ const ASSETS = [
   '/img/reloj-green.jpg',
   '/caddy-data.json',
   '/caddy-campos.json',
-  '/caddy-grupo.json'
+  '/caddy-grupo.json',
+  '/caddy-golfos.json'
 ];
 
 self.addEventListener('install', (event) => {

@@ -56,9 +56,28 @@ FOLLOWED_PLAN = {("2026-12-12", 2): "seguiste el plan al pie de la letra"}
 # 1-dic, las dos vueltas: salió con el Driver (lo dictó el mismo día).
 # 2-dic, las dos vueltas: Driver de salida y las 4 le salieron bien (dictado del mismo día;
 # lo peor de ese día fueron los approach). La 2ª vuelta arrancó en el hoyo 7.
+# 5-dic, las dos vueltas: Driver de salida (dictado el 7-dic). En la 1ª, una salida muy buena
+# (hoyo 6: 153 m al fairway); en la 2ª, la del hoyo 6 pegó en un árbol y de ahí avanzó con la
+# Madera 3 (ver MISHIT_TEE y CLUB_NOTES). El reloj no vio la salida del hoyo 1 en ninguna.
+# 3-dic (51 y 43), 8-dic (46) y 9-dic (100 en 18 hoyos): Paulo no dictó palos; entran a la
+# tarjeta y al progreso, sin palo.
+# 10-dic, las dos vueltas (44 y 43, con el grupo del jueves): M4 de salida en el 1 y el 6, las
+# cuatro muy bien pegadas (dictado del mismo día). El reloj solo midió la del 6 en la 1ª vuelta.
 DRIVER_ROUNDS = {("2026-11-18", 1), ("2026-11-22", 1), ("2026-11-22", 2),
                  ("2026-12-01", 1), ("2026-12-01", 2),
-                 ("2026-12-02", 1), ("2026-12-02", 2)}
+                 ("2026-12-02", 1), ("2026-12-02", 2),
+                 ("2026-12-05", 1), ("2026-12-05", 2),
+                 ("2026-12-10", 1), ("2026-12-10", 2)}
+# Tarjeta del grupo cuando el reloj perdió hoyos: (fecha, ronda del día) → (hoyos, golpes).
+# 10-dic, 2ª vuelta: el reloj se reinició, guardó 8 hoyos (37 golpes) sin golpe por golpe y
+# perdió el 9. La tarjeta del grupo dice 43 (87 = 44 + 43), con 4 en el último hoyo. Decisión de
+# Paulo (10-dic): mandan los 37 del reloj más el 4 del hoyo 9 de la tarjeta = 41.
+CARD = {("2026-12-10", 2): (9, 41)}
+# Golpes que el reloj guardó en otro hoyo: (fecha, ronda del día, hoyo del reloj, golpe) →
+# hoyo del reloj donde se pegaron. 10-dic, 1ª vuelta: a las 11:28 y 11:29, antes de la salida
+# del 2 (11:36), guardó dos golpes en el hoyo 3; el primero sale a 86 m de la bandera del 1 y
+# cae a 3 m, el segundo sale de ahí. Son del hoyo 1, donde no guardó nada.
+WRONG_HOLE = {("2026-12-10", 1, 3, 1): 1, ("2026-12-10", 1, 3, 2): 1}
 # La Huerta es de 9 hoyos. Si Paulo arranca a media vuelta, el reloj sigue la numeración
 # como si fuera la segunda mitad de 18: el 1-dic salió del 7 y grabó 7, 8, 9 y luego el 1
 # como hoyo 10, el 2 como 11… hasta el 6 como 15. Se confirmó con la bandera: la del «10»
@@ -67,13 +86,18 @@ HOME_HOLES = 9
 # Salidas mal pegadas (dictado de Paulo): el golpe cuenta en la tarjeta, pero no entra a la
 # distancia del palo. Clave: (fecha, ronda del día, hoyo real). 1-dic: de las 4 salidas con
 # Driver solo la del hoyo 6 de la 2ª vuelta (177 m) salió bien; 52, 67 y 72 m fueron malas.
-MISHIT_TEE = {("2026-12-01", 1, 1), ("2026-12-01", 1, 6), ("2026-12-01", 2, 1)}
+# 5-dic, 2ª vuelta, hoyo 6: la bola pegó en un árbol y regresó (34 m). No mide al Driver.
+MISHIT_TEE = {("2026-12-01", 1, 1), ("2026-12-01", 1, 6), ("2026-12-01", 2, 1),
+              ("2026-12-05", 2, 6)}
 # Salidas que el reloj no midió: grabó un solo golpe, de la salida a la bandera, y la tarjeta
 # trae más golpes. Ese «golpe» mide lo que mide el hoyo, no la salida: no entra a la distancia
 # del palo ni a las distancias del hoyo (los golpes de la tarjeta sí cuentan).
 # Clave: (fecha, ronda del día, hoyo real). 2-dic, 1ª vuelta, hoyo 1: 213 m de salida a
-# bandera con 5 golpes en la tarjeta.
-UNMEASURED_TEE = {("2026-12-02", 1, 1)}
+# bandera con 5 golpes en la tarjeta. 9-dic (ronda de 18 en La Huerta), hoyo 1 de la 1ª vuelta
+# (el reloj lo grabó como 10): 210 m de salida a bandera con 7 en la tarjeta.
+# En par 3 el mismo patrón (un golpe de la salida a la bandera y 4 o más en la tarjeta) sigue
+# contando como salida al green: está sin revisar (p. ej. 10-dic, 1ª vuelta, hoyo 7).
+UNMEASURED_TEE = {("2026-12-02", 1, 1), ("2026-12-09", 1, 1)}
 # Rondas en que la salida de par 4 y 5 NO fue con el Driver: (fecha, ronda del día) → palo.
 # SECOND_CLUB: el palo del golpe que sigue a esa salida (el siguiente que registró el reloj).
 # 26-nov, las dos vueltas: salió con el Híbrido 4 y pegó el 2º golpe con la Madera 3
@@ -84,17 +108,31 @@ SECOND_CLUB = {("2026-11-26", 1): "Madera 3", ("2026-11-26", 2): "Madera 3"}
 # Golpes puntuales: (fecha, ronda del día, hoyo, número de golpe en Garmin) → (palo, metros).
 # Los metros son los que dijo Paulo y mandan sobre el reloj, que en estos midió mal
 # (47, 25 y 175 m): Driver de 100 yd y 165 yd, Madera 3 de «100 o 120 m» (punto medio).
+# Con metros en None, Paulo dictó solo el palo y se queda la medida del reloj.
+# 5-dic, 1ª vuelta, hoyo 6: la salida con Driver (153 m al fairway). El reloj la grabó con
+# lie de salida «Rough» (esa mesa de salida cae fuera del tee en el mapa de Garmin; arranca
+# a 206 m de la bandera, como las demás salidas del 6), y sin esta nota no se le atribuye.
+# 5-dic, 2ª vuelta, hoyo 6: 2º golpe con la Madera 3 después del árbol (111 m, al fairway).
 YD = 0.9144
 CLUB_NOTES = {
     ("2026-11-22", 1, 6, 1): ("Driver", round(100 * YD)),
     ("2026-11-22", 1, 6, 2): ("Madera 3", 110),
     ("2026-11-22", 2, 6, 1): ("Driver", round(165 * YD)),
+    ("2026-12-05", 1, 6, 1): ("Driver", None),
+    ("2026-12-05", 2, 6, 2): ("Madera 3", None),
 }
 # Cómo lo dijo Paulo, para mostrarlo mientras el palo tenga un solo golpe anotado.
 CLUB_RANGE = {"Madera 3": "de 100 a 120 m"}
 # Golpes que el reloj no registró y Paulo dictó con su distancia: palo → [(metros, campo)].
 # Hoyo 1 de La Huerta, 22-nov: salida con el M4 de 170 yd (1ª vuelta) y 140 yd (2ª vuelta).
 CLUB_UNRECORDED = {"Driver": [(round(170 * YD), "La Huerta"), (round(140 * YD), "La Huerta")]}
+# Arena: el reloj no la registra (ningún golpe sale con lie «Bunker»), así que va lo que dicta
+# Paulo: (fecha, hoyo, palo, golpes que tardó en salir). El Caddy aconseja el palo con el que
+# sale en menos golpes. 5-dic en La Huerta (dictado el 7-dic, sin decir en cuál de las dos
+# vueltas): hoyo 2 con el 56°, 3 golpes para salir; hoyo 5 con el 60° nuevo, 1 golpe.
+# El 60° (lob wedge) no está en la guía de distancias de Paulo: no entra a la tabla de la
+# bolsa (BAG) hasta que él dé su distancia; la app lo muestra aparte, como palo de arena.
+SAND = [("2026-12-05", 2, "Sand 56°", 3), ("2026-12-05", 5, "Lob 60°", 1)]
 # Un columpio de práctica queda guardado en un hoyo mucho antes de jugarlo (el 22-nov,
 # dos en el hoyo 7 con hora anterior a la salida del 1). Más de 20 min antes del
 # siguiente golpe del mismo hoyo = no fue parte del hoyo.
@@ -189,12 +227,17 @@ def main():
         played = [h for h in sc["holes"] if h.get("strokes")]
         real = (lambda num: (num - 1) % HOME_HOLES + 1) if home else (lambda num: num)
         par_played = sum(int(pars[real(h["number"]) - 1]) for h in played)
+        n_holes, total = len(played), sc.get("strokes")
+        card = CARD.get((day, per_day[day]))
+        if card:  # el reloj perdió hoyos: manda la tarjeta del grupo (ver CARD)
+            n_holes, total = card
+            par_played = sum(int(p) for p in pars[:n_holes])
         rounds.append({
             "date": sc.get("formattedStartTime", sc["startTime"])[:10],
-            "holes": len(played),
-            "strokes": sc.get("strokes"),
+            "holes": n_holes,
+            "strokes": total,
             "par": par_played,
-            "overPerHole": round((sc["strokes"] - par_played) / len(played), 2) if played else None,
+            "overPerHole": round((total - par_played) / n_holes, 2) if n_holes else None,
             "longest": round(d.get("longestShotInMeters") or 0),
             **({} if home else {"course": snap.get("name"), "tee": sc.get("teeBox"),
                                  "perHole": [h.get("strokes") for h in sorted(sc["holes"], key=lambda h: h["number"])]}),
@@ -211,6 +254,13 @@ def main():
         strokes = {h["number"]: h.get("strokes") for h in sc["holes"]}
         fairway = {h["number"]: h.get("fairwayShotOutcome") for h in sc["holes"]}
         where = "La Huerta" if home else (snap.get("name") or "").split(" Residencial")[0].replace("Tiburon", "Tiburón")
+        by_raw = {hs["holeNumber"]: hs for hs in shots.get("holeShots", [])}
+        for hs in list(by_raw.values()):  # golpes guardados en otro hoyo (ver WRONG_HOLE)
+            for x in list(hs.get("shots") or []):
+                to = WRONG_HOLE.get((day, round_no, hs["holeNumber"], x["shotOrder"]))
+                if to in by_raw:
+                    hs["shots"].remove(x)
+                    by_raw[to]["shots"] = (by_raw[to].get("shots") or []) + [x]
         for hs in shots.get("holeShots", []):
             raw = hs["holeNumber"]  # número que grabó el reloj (llave de strokes y fairway)
             n = real(raw)  # hoyo real del campo
@@ -229,7 +279,8 @@ def main():
                     note = CLUB_NOTES.get((day, round_no, n, x["shotOrder"]))
                     if note:
                         noted[x["shotOrder"]] = note[0]
-                        x["meters"] = note[1]
+                        if note[1] is not None:
+                            x["meters"] = note[1]
                 tee_shot = driver_shot(sh) if int(pars[n - 1]) >= 4 else None
                 if tee_shot and not noted and (day, round_no, n) not in MISHIT_TEE:
                     noted[tee_shot["shotOrder"]] = TEE_CLUB.get((day, round_no), "Driver")
@@ -334,9 +385,10 @@ def main():
     # Bolsa: distancia de cada palo. Si el reloj trae el palo marcado (3 tiros o más)
     # se usa la mediana real; si no, se estima: el palo más largo = el 10% más largo
     # de tus tiros completos; los demás siguen la escalera de la tabla (ver LADDER).
-    # Bolsa real de Paulo (25-nov-2026): los híbridos 4 y 5 entraron en lugar de los
-    # hierros 4 y 5, y el 52° es de aproximación. Putter y chipper no van aquí: la app
-    # los muestra aparte. En Garmin varios palos están retirados, así que la lista manda;
+    # Bolsa real de Paulo (25-nov-2026, confirmada el 10-dic): los híbridos 4 y 5 entraron
+    # en lugar de los hierros 4 y 5, y el 52° es de aproximación. El putter (Spider) no va
+    # aquí: la app lo muestra aparte. El chipper salió el 10-dic (el rodado es con el PW) y
+    # el 60° es solo de arena (va en SAND, no en la tabla). En Garmin varios palos están retirados, así que la lista manda;
     # el segundo valor liga el palo con su tipo en Garmin para usar la distancia real
     # cuando el reloj traiga el palo marcado (si Garmin nombra distinto los híbridos,
     # ajusta ese valor).
@@ -376,6 +428,15 @@ def main():
                              for w in sorted({c for _, c in dictated[name]})},
             }} if dictated.get(name) else {}),
         })
+    # Arena: por palo, cuántas veces cayó y cuántos golpes tardó en salir. Gana el de menos
+    # golpes por caída; en empate, el que tiene más caídas anotadas.
+    sand_by = defaultdict(list)
+    for _, _, club, n_out in SAND:
+        sand_by[club].append(n_out)
+    sand_clubs = sorted(({"club": c, "times": len(v), "strokes": sum(v), "avg": round(sum(v) / len(v), 1)}
+                         for c, v in sand_by.items()), key=lambda x: (x["avg"], -x["times"]))
+    sand = {"events": [{"date": d, "hole": h, "club": c, "strokes": n_out} for d, h, c, n_out in SAND],
+            "byClub": sand_clubs, "best": sand_clubs[0]["club"]} if SAND else None
     shots_pct = {k: round(fs[int(q * (len(fs) - 1))]) for k, q in (("p50", .5), ("p75", .75), ("p90", .9))} if fs else {}
 
     sg = []
@@ -398,7 +459,7 @@ def main():
         "rounds": rounds,
         "numRounds": stats.get("numRounds"),
         "holesWithShots": len(holes),
-        "course": {k: course[k] for k in ("name", "city", "par18", "rating18", "slope")},
+        "course": {k: course[k] for k in ("name", "city", "par18", "rating18", "slope", "pars", "holeIndex")},
         "personalPar9": sum(personal),
         "par9": sum(course["pars"][:9]),
         "avg9": avg9,
@@ -410,6 +471,7 @@ def main():
         "savings": {"tee3": save_tee3, "short": save_short, "par4": save_p4, "damage": save_damage},
         "plan": plan,
         "clubs": clubs,
+        **({"sand": sand} if sand else {}),
         "fullShots": {"n": len(fs), **shots_pct, "max": round(fs[-1]) if fs else None},
         "puttsTracked": any(r.get("playerStrokesGained") is not None for r in stats.get("strokesGainedRatings", []) if r["statShotType"] == "PUTT"),
     }

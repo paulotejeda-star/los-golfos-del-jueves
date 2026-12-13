@@ -9,7 +9,7 @@
   // Respaldo (vuelta del 1-dic) por si caddy-data.json no carga
   let holes = [214, 73, 109, 69, 97, 206, 95, 94, 113].map((len, i) => ({ n: i + 1, par: i === 0 || i === 5 ? 4 : 3, len }));
   let driver = 152;
-  let clubs = ['Driver', 'Madera 3', 'Híbrido 4', 'Hierro 5', 'Hierro 6', 'Hierro 7', 'Hierro 8', 'Hierro 9', 'PW', '56°', 'Putter'];
+  let clubs = ['Driver', 'Madera 3', 'Híbrido 4', 'Híbrido 5', 'Hierro 6', 'Hierro 7', 'Hierro 8', 'Hierro 9', 'PW', 'AW', 'Wedge 52°', 'Sand 56°', 'Lob 60°', 'Putter'];
 
   const ACTS = ['Correr', 'Golf', 'Bici', 'Fuerza'];
   const COURSES = ['La Huerta', 'Campestre', 'El Cristo'];
@@ -306,13 +306,13 @@
   ${card(8, 'Terminar y guardar', `<p>${key('START')} → <span class="rw-path">Finalizar ronda → Guardar</span>. Abre Garmin Golf en el cel para que suba y me dices «actualiza el Caddy».</p>${tryBtn('final')}`)}
 
   ${card('!', 'Lo que tu reloj hizo mal (y cómo evitarlo)', `<table class="rw-table"><thead><tr><th>Qué pasó</th><th>Cuándo</th><th>En el reloj</th></tr></thead><tbody>
-    <tr><td>No sabe con qué palo le pegaste</td><td>22-nov, 26-nov y 1-dic: me lo dictaste</td><td>Indicación de palo</td></tr>
+    <tr><td>No sabe con qué palo le pegaste</td><td>22-nov, 26-nov, 1-dic, 2-dic y 5-dic: me lo dictaste</td><td>Indicación de palo</td></tr>
     <tr><td>Putts sin dato</td><td>Todas tus vueltas</td><td>Registrar estadísticas y anotarlos en la Tarjeta</td></tr>
-    <tr><td>No vio la salida</td><td>1-dic, 2ª vuelta, hoyo 5 (midió 26 m)</td><td>Medir golpe → Añadir golpe</td></tr>
+    <tr><td>No vio la salida</td><td>1-dic, 2ª vuelta, hoyo 5 (midió 26 m); 5-dic, hoyo 1 en las dos vueltas</td><td>Medir golpe → Añadir golpe</td></tr>
     <tr><td>Columpios de calentamiento como golpes</td><td>22-nov, hoyo 7</td><td>Arrancar la ronda ya en la salida</td></tr>
     <tr><td>Del 1 al 6 grabados como 10 al 15</td><td>1-dic, 1ª vuelta (saliste del 7)</td><td>Nada: el Caddy lo corrige</td></tr>
     <tr><td>Salidas mal pegadas bajan la distancia del Driver</td><td>1-dic: 52, 67 y 72 m</td><td>Dime vuelta y hoyo y las saco</td></tr>
-    <tr><td>Arena sin registrar</td><td>26-nov</td><td>Dime en qué hoyo caíste</td></tr></tbody></table>`)}
+    <tr><td>Arena sin registrar</td><td>26-nov; 5-dic, hoyos 2 y 5 (me lo dictaste)</td><td>Dime en qué hoyo caíste, con qué palo y cuántos golpes tardaste en salir</td></tr></tbody></table>`)}
 
   ${card('+', 'Extras que trae tu reloj', `<ul><li><b>Estadísticas de palos</b>: tu distancia promedio por palo. Aparece al encender Indicación de palo.</li>
     <li><b>Caddie virtual</b>: te sugiere palo según tus distancias. Pide 5 rondas con Indicación de palo (o sensores CT10, que se enroscan en los palos).</li>
@@ -351,7 +351,9 @@
     const dr = (d.clubs || []).find((c) => c.name === 'Driver');
     if (dr && dr.dictated && dr.dictated.median) driver = dr.dictated.median;
     const names = (d.clubs || []).map((c) => c.name).filter(Boolean);
-    if (names.length) clubs = [...names, 'Putter'];
+    // El 60° no está en la tabla de distancias (solo arena), pero sí en la bolsa
+    const sandOnly = ((d.sand || {}).byClub || []).map((c) => c.club).filter((n) => !names.includes(n));
+    if (names.length) clubs = [...names, ...sandOnly, 'Putter'];
     paint();
   }).catch(() => {});
 

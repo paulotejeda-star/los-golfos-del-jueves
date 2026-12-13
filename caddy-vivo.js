@@ -9,7 +9,7 @@
   const UNIT_KEY = 'caddy_ptc_unidad';
   const YD = 1.0936;
   const REACH = 0.5;
-  const CHIP = 'Chipper, rodado como putt';
+  const CHIP = 'PW rodado como putt'; // el chipper salió de la bolsa el 10-dic
 
   // Reglas generales de cuánto más o menos juega un tiro. Son estimaciones del Caddy.
   const WIND = { none: 0, contra: 0.10, favor: -0.05, cruz: 0 };
@@ -85,7 +85,7 @@
     if (!last || last.to != null || !h.touched) return;
     last.to = h.dist;
     const m = Math.round(last.from - last.to);
-    if (m > 10 && !/^(Chip|Putter)|,/.test(last.club)) {
+    if (m > 10 && last.club !== CHIP && !/^(Chip|Putter)|,/.test(last.club)) {
       log.push({ id: last.id, club: last.club, m, date: new Date().toISOString().slice(0, 10), course: live.course });
       saveLog();
     }
@@ -113,28 +113,27 @@
     const PW = api.club('PW', f);
     const W3 = api.club('Madera 3', f);
     const drv = api.driver();
+    const sand = api.sand(live.course === 'huerta' ? live.hole : null);
 
     if (h.lie === 'arboles') {
       add('best', 'Hierro 8, bajito y de lado', Math.min(45, dist) * adj, 'Regresa al fairway. Cuesta un golpe; el tiro de héroe puede costar tres.');
       const e = api.exact(plays, f);
       add('bold', e.name, e.m, 'Solo si ves un hueco claro hacia el green.');
     } else if (h.lie === 'arena') {
+      // El palo de arena sale del dato de Paulo (con cuál sale en menos golpes); sin dato, el 56°
       if (plays <= 45) {
-        add('best', 'Sand 56°, cara abierta', plays, 'Pega dos dedos atrás de la bola y termina el swing. Primero salir.');
+        add('best', `${sand.club}, cara abierta`, plays, `Pega dos dedos atrás de la bola y termina el swing. Primero salir.${sand.why}`);
       } else {
         const e = plays <= PW.m + REACH ? api.exact(plays, f) : PW;
         add('best', e.name, e.m, 'Con altura para librar el borde del bunker.');
-        add('safe', 'Sand 56°, cara abierta', Math.min(plays, 40), 'Si el borde está alto: sal al fairway aunque avances poco.');
+        add('safe', `${sand.club}, cara abierta`, Math.min(plays, 40), `Si el borde está alto: sal al fairway aunque avances poco.${sand.why}`);
       }
     } else if (isTee && info.par >= 4 && drv && dist > drv.m) {
       const tee = HY || H7;
-      if (info.group && info.group.mode === 'cuida') {
-        add('best', tee.name, tee.m, 'Hoyo para cuidar: es más fácil de pegar derecho que el M4 y te deja un tiro corto al green.');
-        add('bold', drv.name, drv.m, 'Tu salida real con el M4, si el fairway está abierto y vienes pegando derecho.');
-      } else {
-        add('best', drv.name, drv.m, 'Tu salida real en par 4 y par 5.');
-        add('safe', tee.name, tee.m, 'Si el fairway está angosto o hay problema donde cae el M4.');
-      }
+      // Salida con el M4 también en los hoyos para cuidar (Paulo, 10-dic)
+      const careful = info.group && info.group.mode === 'cuida';
+      add('best', drv.name, drv.m, careful ? 'Hoyo para cuidar: tu salida real con el M4, al centro del fairway y sin buscar distancia.' : 'Tu salida real en par 4 y par 5.');
+      add('safe', tee.name, tee.m, 'Si el fairway está angosto o hay problema donde cae el M4.');
     } else if (plays <= 30) {
       const cl = api.clock(plays, f);
       if (h.danger === 'front') {
@@ -182,16 +181,19 @@
     else if (dangerSide) tips.push(`Peligro a la ${dangerSide}: apunta al centro.`);
     else if (isTee && info.par >= 4) tips.push(miss.side ? `Apunta al lado ${miss.aim}: ${Math.round(miss.pct)}% de tus salidas se van a la ${miss.side}.` : 'Apunta al centro del fairway.');
     if (live.wind === 'cruz') tips.push('Viento cruzado: apunta un poco hacia donde viene el viento.');
+    // Hoyos donde ya cayó a la arena (dictado de Paulo): aviso en la salida
+    if (isTee && sand.here.length) tips.push(`Ojo con la arena: aquí caíste el ${sand.here.map((e) => api.shortDate(e.date)).join(' y el ')}. Si caes otra vez, ${sand.club} con cara abierta.`);
 
     // Juego del grupo: en hoyos para cuidar con peligro marcado, el Caddy pone la más segura
     const g = info.group;
-    const prefer = g && g.mode === 'cuida' && h.danger !== 'none' && options.some((o) => o.kind === 'safe') ? 'safe' : null;
+    const careful = (g && g.mode === 'cuida') || (!g && info.cuida);
+    const prefer = careful && h.danger !== 'none' && options.some((o) => o.kind === 'safe') ? 'safe' : null;
     if (g) {
       const done = h.shots.length + h.penalties;
       if (done >= g.net) tips.unshift(`Llevas ${done} y tu par neto es ${g.net}. Ahora juega solo a terminar sin pasar de ${g.cap}: tiro seguro al green.`);
       else if (prefer) tips.unshift('Hoyo para cuidar y marcaste peligro: el Caddy te pone la opción más segura.');
       else if (g.mode === 'ataca' && isTee && info.par === 3) tips.unshift('Hoyo para atacar: apunta a la bandera, no al centro.');
-    }
+    } else if (prefer) tips.unshift('Hoyo para cuidar y marcaste peligro: el Caddy te pone la opción más segura.');
 
     const why = [];
     if (WIND[live.wind]) why.push('viento');
@@ -208,7 +210,9 @@
     const strip = c.holes.map((x) => {
       const s = live.holes[holeKey(live.vuelta, x.n)];
       const st = s && s.done ? (strokesOf(s) <= metaOf(x) ? 'good' : 'bad') : '';
-      return `<button type="button" class="vv-dot ${st}" data-a="go" data-v="${x.n}" aria-pressed="${x.n === live.hole}" aria-label="Hoyo ${x.n}${s && s.done ? `, ${strokesOf(s)} golpes` : ''}">${s && s.done ? strokesOf(s) : x.n}</button>`;
+      const fl = [x.cuida ? 'hoyo para cuidar' : '', x.long ? 'par 3 largo' : ''].filter(Boolean).join(', ');
+      const marks = `${x.cuida ? '<span class="vv-flag vv-flag-top" aria-hidden="true">🛡️</span>' : ''}${x.long ? '<span class="vv-flag vv-flag-bot" aria-hidden="true">⛳</span>' : ''}`;
+      return `<button type="button" class="vv-dot ${st}" data-a="go" data-v="${x.n}" aria-pressed="${x.n === live.hole}" aria-label="Hoyo ${x.n}${fl ? `, ${fl}` : ''}${s && s.done ? `, ${strokesOf(s)} golpes` : ''}">${s && s.done ? strokesOf(s) : x.n}${marks}</button>`;
     }).join('');
     return `
       <div class="vv-card">
@@ -222,12 +226,14 @@
           <button type="button" class="vv-nav" data-a="prev" aria-label="Hoyo anterior">‹</button>
           <div class="vv-holetitle">
             <div class="vv-h">Hoyo ${info.n}</div>
-            <div class="vv-sub">Par ${info.par} · ${both(info.len)}</div>
+            <div class="vv-sub">Par ${info.par} · ${both(info.len)}${c.tee ? ` · ${c.tee}` : ''}</div>
           </div>
           <button type="button" class="vv-nav" data-a="next" aria-label="Hoyo siguiente">›</button>
         </div>
         <div class="vv-strip" role="group" aria-label="Elige hoyo">${strip}</div>
         ${g ? `<div class="vv-mode vv-mode-${g.mode}"><b>${api.modes[g.mode].icon} ${api.modes[g.mode].label}</b><span>${api.groupLine(g)}</span></div>` : ''}
+        ${!g && info.cuida ? `<div class="vv-mode vv-mode-cuida"><b>🛡️ Cuida</b><span>De los 3 más difíciles: tu meta es ${info.personalPar}. ${info.par === 3 ? 'Al frente del green' : 'Bola al fairway y recto'}, nada de golpes de héroe.</span></div>` : ''}
+        ${!g && info.long ? `<div class="vv-mode vv-mode-largo"><b>⛳ Par 3 largo</b><span>Más de lo que mandan 9 de cada 10 de tus golpes (${Math.round(c.reach)} m): al frente del green y entra rodando.</span></div>` : ''}
         <div class="vv-stats">
           <div><b class="vv-good">${metaOf(info)}</b><span>${g ? 'par neto' : 'tu meta'}</span></div>
           ${g ? `<div><b class="vv-bad">${g.cap}</b><span>tope</span></div>` : ''}
@@ -644,7 +650,10 @@
       }
       loadLive();
       const hc = $('cxHcp');
-      if (hc) hc.textContent = api.summary().handicap;
+      const sm = api.summary();
+      if (hc) hc.textContent = sm.handicap;
+      const hcCh = $('cxHcpCh');
+      if (hcCh && sm.ch18 != null) hcCh.textContent = `La Huerta: ${sm.ch18} golpes`;
     }
     if (!bound) {
       root.addEventListener('click', onClick);
