@@ -98,6 +98,12 @@ MISHIT_TEE = {("2026-12-01", 1, 1), ("2026-12-01", 1, 6), ("2026-12-01", 2, 1),
 # En par 3 el mismo patrón (un golpe de la salida a la bandera y 4 o más en la tarjeta) sigue
 # contando como salida al green: está sin revisar (p. ej. 10-dic, 1ª vuelta, hoyo 7).
 UNMEASURED_TEE = {("2026-12-02", 1, 1), ("2026-12-09", 1, 1)}
+# Golpes que el reloj guardó en el hoyo antes de jugarlo y que no son del hoyo:
+# (fecha, ronda del día, hoyo real) → número del primer golpe que sí cuenta.
+# 15-dic, hoyo 7: 3 golpes en la tarjeta y 7 en el reloj. Los 6 primeros (12:38 a 13:06)
+# salen del rough, a entre 157 y 185 m de la bandera, en un hoyo que mide 99; la salida es
+# el 7 (98 m, queda a 7 m). Sin esto la «salida» sería un golpe de 32 m.
+FIRST_SHOT = {("2026-12-15", 1, 7): 7}
 # Rondas en que la salida de par 4 y 5 NO fue con el Driver: (fecha, ronda del día) → palo.
 # SECOND_CLUB: el palo del golpe que sigue a esa salida (el siguiente que registró el reloj).
 # 26-nov, las dos vueltas: salió con el Híbrido 4 y pegó el 2º golpe con la Madera 3
@@ -266,6 +272,8 @@ def main():
             n = real(raw)  # hoyo real del campo
             pin = hs.get("pinPosition")
             sh = sorted(hs.get("shots") or [], key=lambda x: x["shotOrder"])
+            first_ok = FIRST_SHOT.get((day, round_no, n), 0)
+            sh = [x for x in sh if x["shotOrder"] >= first_ok]
             # Solo en las rondas revisadas: el 4-nov un mismo hoyo se jugó dos veces con
             # más de 20 min de diferencia y este filtro borraría golpes reales.
             if driver_round:
