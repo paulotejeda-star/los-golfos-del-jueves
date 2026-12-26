@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "source": {
+    "id": "ig-Dc3wvltqkBS",
+    "creator": "@senseidelswing",
+    "title": "Top 5 mejores ejercicios para mejorar tu golf",
+    "url": "https://www.instagram.com/reel/Dc3wvltqkBS/"
+  },
+  "policy": {
+    "origin": "Propuesta para la app. La dificultad, las fallas posibles, los errores, las preguntas, el volumen, las rutinas y los umbrales son editoriales.",
+    "sessionsPerWeek": 1,
+    "suggestedMinutes": [
+      8,
+      12
+    ],
+    "minYesPerExercise": 4,
+    "outcomes": {
+      "yes": "Sí",
+      "no": "No",
+      "unsure": "Tengo duda"
+    },
+    "scale": "Una marca por intento. Una duda cuenta como práctica y queda fuera de la tasa de respuestas afirmativas.",
+    "equipmentNote": "En las cinco demostraciones se ven un palo y una bola. El reel no especifica número de palo ni exige accesorios."
+  },
+  "exercises": [
+    {
+      "id": "jon-rahm",
+      "order": 1,
+      "name": "Ejercicio de Jon Rahm",
+      "focus": "Rotación y cara del palo",
+      "objective": "mejorar la rotación, el control de la cara del palo y aumentar la velocidad.",
+      "instruction": "sube el palo hasta que quede paralelo al suelo y desde ahí rota con fuerza hasta el finish. No intentes controlar el palo con las manos; deja que la rotación del cuerpo haga el trabajo.",
+      "steps": [
+        "Sube el palo hasta que quede paralelo al suelo.",
+        "Desde ahí rota con fuerza hasta el finish.",
+        "No intentes controlar el palo con las manos. Deja que la rotación del cuerpo haga el trabajo."
+      ],
+      "referenceSecond": 6,
+      "observation": "En la subida se ve el palo paralelo al suelo. Luego se aprecia el giro hasta el final.",
+      "equipment": [
+        "Palo de golf",
+        "Bola"
+      ],
+      "proposal": {
+        "fault": "Intentas dirigir el palo con las manos y dejas de girar antes del final.",
+        "difficulty": "Intermedio",
+        "sets": 1,
+        "reps": 5,
+        "errors": [
+          "Pasar de largo la referencia de paralelo en la subida.",
+          "Intentar dirigir el palo con las manos en lugar de completar el giro."
+        ],
+        "check": "¿Llegué al paralelo en la subida y sentí que el cuerpo llevó el palo hasta el finish?",
+        "uncertainty": "¿Cuánta fuerza implica «con fuerza»? El reel no fija una intensidad ni una velocidad objetivo."
+      }
+    },
+    {
+      "id": "pausa",
+      "order": 2,
+      "name": "La pausa",
+      "focus": "Secuencia de la bajada",
+      "objective": "mejorar la secuencia entre el tronco superior y el inferior.",
+      "instruction": "haz una pausa en el tope del backswing. Después inicia la bajada y siente cómo el palo cae por el plano correcto. Es una de las formas más rápidas de conseguir una bajada más sólida.",
+      "steps": [
+        "Haz una pausa en el tope del backswing.",
+        "Después inicia la bajada y siente cómo el palo cae por el plano correcto."
+      ],
+      "referenceSecond": 14,
+      "observation": "El palo se detiene arriba, antes de empezar la bajada.",
+      "equipment": [
+        "Palo de golf",
+        "Bola"
+      ],
+      "proposal": {
+        "fault": "Encadenas la subida y la bajada con prisa y pierdes la secuencia entre ambas.",
+        "difficulty": "Inicial",
+        "sets": 1,
+        "reps": 5,
+        "errors": [
+          "Empezar a bajar sin hacer la pausa.",
+          "Parar a mitad de la bajada en vez de en el tope."
+        ],
+        "check": "¿Distinguí la pausa en lo más alto y después sentí caer el palo al iniciar la bajada?",
+        "uncertainty": "¿Cuánto debe durar la pausa y cómo se verifica el plano correcto? No se especifican segundos ni una referencia geométrica."
+      }
+    },
+    {
+      "id": "checkpoint",
+      "order": 3,
+      "name": "Checkpoint",
+      "focus": "Control de la cara",
+      "objective": "aumentar el control de la cara del palo.",
+      "instruction": "al bajar, para cuando el palo quede paralelo al suelo. Comprueba que la cara del palo esté alineada con tu columna. Desde ahí toma un pequeño impulso y rota hacia el impacto.",
+      "steps": [
+        "Al bajar, para cuando el palo quede paralelo al suelo.",
+        "Comprueba que la cara del palo esté alineada con tu columna.",
+        "Desde ahí toma un pequeño impulso y rota hacia el impacto."
+      ],
+      "referenceSecond": 24,
+      "observation": "El palo está detenido durante la bajada, paralelo al suelo. La cámara está de frente.",
+      "equipment": [
+        "Palo de golf",
+        "Bola"
+      ],
+      "proposal": {
+        "fault": "Pierdes la referencia de cómo está orientada la cara del palo durante la bajada.",
+        "difficulty": "Intermedio",
+        "sets": 1,
+        "reps": 5,
+        "errors": [
+          "Detener el palo durante la subida.",
+          "Retomar el movimiento sin comprobar la cara o sin rotar hacia el impacto."
+        ],
+        "check": "¿Paré al bajar en paralelo, pude comprobar la alineación de la cara con mi columna y retomé el giro con un pequeño impulso?",
+        "uncertainty": "¿Qué borde de la cara se compara con la columna y desde qué ángulo? La toma frontal no lo aclara. Si no puedes comprobarlo, marca «Tengo duda»."
+      }
+    },
+    {
+      "id": "pasito",
+      "order": 4,
+      "name": "El pasito",
+      "focus": "Traslado de peso",
+      "objective": "mejorar la secuencia, el traslado de peso y los impactos.",
+      "instruction": "empieza con el pie izquierdo junto al derecho. En la transición da un paso hacia afuera con el pie izquierdo y rota. Ayuda a transferir mejor el peso y a conseguir un contacto mucho más sólido.",
+      "steps": [
+        "Empieza con el pie izquierdo junto al derecho.",
+        "En la transición da un paso hacia afuera con el pie izquierdo y rota."
+      ],
+      "referenceSecond": 34,
+      "observation": "Se ve el paso del pie izquierdo del jugador al cambiar de la subida a la bajada.",
+      "equipment": [
+        "Palo de golf",
+        "Bola"
+      ],
+      "proposal": {
+        "fault": "Te cuesta coordinar el traslado de peso con el giro durante la transición.",
+        "difficulty": "Intermedio",
+        "sets": 1,
+        "reps": 5,
+        "errors": [
+          "Empezar con los pies separados.",
+          "Dar el paso antes de la transición o hacerlo sin rotar."
+        ],
+        "check": "¿Empecé con los pies juntos y sentí el traslado de peso al dar el paso izquierdo y rotar en la transición?",
+        "uncertainty": "¿Qué amplitud tiene el paso y cómo se adapta para una persona zurda? La fuente solo indica el pie izquierdo. No se invierte automáticamente."
+      }
+    },
+    {
+      "id": "columpio",
+      "order": 5,
+      "name": "El columpio",
+      "focus": "Tempo y fluidez",
+      "objective": "mejorar el tempo y la fluidez del swing.",
+      "instruction": "lleva el palo hacia adelante, siente su peso y su balanceo y simplemente golpea la bola. Deja que el palo trabaje por ti.",
+      "steps": [
+        "Lleva el palo hacia adelante.",
+        "Siente su peso y su balanceo y simplemente golpea la bola.",
+        "Deja que el palo trabaje por ti."
+      ],
+      "referenceSecond": 41,
+      "observation": "Se ve el movimiento inicial hacia adelante antes del balanceo y del golpe.",
+      "equipment": [
+        "Palo de golf",
+        "Bola"
+      ],
+      "proposal": {
+        "fault": "Te precipitas al golpear y pierdes la sensación de balanceo del palo.",
+        "difficulty": "Inicial",
+        "sets": 1,
+        "reps": 5,
+        "errors": [
+          "Omitir el movimiento inicial hacia adelante.",
+          "Forzar el golpe y perder la sensación de peso del palo."
+        ],
+        "check": "¿Empecé hacia adelante y sentí el peso y el balanceo del palo hasta golpear la bola?",
+        "uncertainty": "¿Hasta dónde se lleva el palo hacia adelante? El reel no fija amplitud, ritmo numérico ni número de balanceos."
+      }
+    }
+  ],
+  "routines": [
+    {
+      "id": "ritmo",
+      "level": 1,
+      "name": "Ritmo y pausa",
+      "exerciseIds": [
+        "columpio",
+        "pausa"
+      ],
+      "intent": "Primero siente el balanceo. En la siguiente serie, distingue el momento de la pausa arriba."
+    },
+    {
+      "id": "giro",
+      "level": 2,
+      "name": "Paso y rotación",
+      "exerciseIds": [
+        "pasito",
+        "jon-rahm"
+      ],
+      "intent": "Dedica una serie al paso de transición y otra a girar desde el paralelo en la subida."
+    },
+    {
+      "id": "cara",
+      "level": 3,
+      "name": "Control de la cara",
+      "exerciseIds": [
+        "checkpoint",
+        "pausa"
+      ],
+      "intent": "Distingue dos paradas en series separadas. En Checkpoint paras al bajar. En La pausa paras arriba."
+    }
+  ]
+}

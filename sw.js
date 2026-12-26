@@ -1,4 +1,4 @@
-const CACHE_NAME = 'golfos-jueves-v13';
+const CACHE_NAME = 'golfos-jueves-v22';
 const TAILWIND_URL = 'https://cdn.tailwindcss.com/';
 const ASSETS = [
   '/',
@@ -12,6 +12,10 @@ const ASSETS = [
   '/caddy-vivo.css',
   '/caddy-reloj.js',
   '/caddy-reloj.css',
+  '/caddy-trainer.js',
+  '/caddy-trainer.css',
+  '/caddy-trainer.json',
+  '/img/trainer-campo.svg',
   '/img/reloj-portada.jpg',
   '/img/reloj-muneca.jpg',
   '/img/reloj-green.jpg',
@@ -66,6 +70,9 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (url.origin !== self.location.origin) return;
+
+  // El navegador gestiona los rangos del MP4 y los enlaces directos al reproductor.
+  if (url.pathname.startsWith('/videos/trainer/')) return;
 
   // Normalize /index.html requests to / so installed PWAs never hit a 308 redirect
   const isDocRequest =

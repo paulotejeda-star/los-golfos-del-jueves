@@ -184,6 +184,13 @@
     // Hoyos donde ya cayó a la arena (dictado de Paulo): aviso en la salida
     if (isTee && sand.here.length) tips.push(`Ojo con la arena: aquí caíste el ${sand.here.map((e) => api.shortDate(e.date)).join(' y el ')}. Si caes otra vez, ${sand.club} con cara abierta.`);
 
+    // Salida de par 3 que no se levanta y lo mejor que ha hecho en el hoyo (dictado del 25-dic)
+    const atHome = live.course === 'huerta' ? live.hole : null;
+    const teeTip = isTee && info.par === 3 ? api.teeTip(atHome) : '';
+    if (teeTip) tips.push(teeTip);
+    const bestTip = isTee && atHome ? api.bestTip(atHome) : '';
+    if (bestTip) tips.push(bestTip);
+
     // Juego del grupo: en hoyos para cuidar con peligro marcado, el Caddy pone la más segura
     const g = info.group;
     const careful = (g && g.mode === 'cuida') || (!g && info.cuida);
@@ -663,6 +670,96 @@
     }
     render();
   }
+
+  // Guía independiente del marcador. Los cortes siguen el video de 3:44 a 6:23.
+  function setupWarmup() {
+    const dialog = $('cwDialog');
+    if (!dialog) return;
+    const steps = [...dialog.querySelectorAll('.cw-steps li')];
+    const start = steps.map((step) => Number(step.dataset.start));
+    const duration = 6 * 60 + 23 - start[0];
+    const toggle = $('cwToggle');
+    const reset = $('cwReset');
+    const status = $('cwStatus');
+    let timer = null;
+    let elapsed = 0;
+    let since = 0;
+    let current = -1;
+
+    function stop() {
+      if (timer !== null) {
+        elapsed += performance.now() - since;
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+    function paintTimer() {
+      const seconds = (elapsed + (timer === null ? 0 : performance.now() - since)) / 1000;
+      const left = Math.max(0, Math.ceil(duration - seconds));
+      if (!left) stop();
+      const active = timer !== null || elapsed > 0;
+      const next = active && left ? start.filter((s) => s <= start[0] + seconds).length - 1 : -1;
+      if (next !== current) {
+        steps.forEach((step) => step.removeAttribute('aria-current'));
+        current = next;
+        if (current >= 0) {
+          const step = steps[current];
+          step.setAttribute('aria-current', 'step');
+          status.textContent = step.querySelector('h3').textContent;
+          step.scrollIntoView({ block: 'nearest' });
+        } else if (!left) {
+          const after = dialog.querySelector('.cw-after');
+          status.textContent = after.textContent;
+          after.scrollIntoView({ block: 'nearest' });
+        }
+      }
+      const label = !left ? 'Repetir guía' : timer !== null ? 'Pausar' : active ? 'Continuar' : 'Iniciar guía';
+      const display = left || duration;
+      const time = Math.floor(display / 60) + ':' + String(display % 60).padStart(2, '0');
+      if (toggle.firstElementChild.textContent !== label) toggle.firstElementChild.textContent = label;
+      if (toggle.lastElementChild.textContent !== time) toggle.lastElementChild.textContent = time;
+      reset.hidden = !active;
+    }
+    function pause() {
+      if (timer === null) return;
+      stop();
+      paintTimer();
+    }
+    function clearGuide() {
+      stop();
+      elapsed = 0;
+      status.textContent = '';
+      dialog.querySelector('.cw-body').scrollTop = 0;
+      paintTimer();
+    }
+    function openGuide() {
+      if (!dialog.open) dialog.showModal();
+    }
+    document.querySelectorAll('button[aria-controls="cwDialog"]').forEach((btn) => {
+      btn.addEventListener('click', openGuide);
+    });
+    $('cwClose').addEventListener('click', () => dialog.close());
+    toggle.addEventListener('click', () => {
+      if (timer !== null) return pause();
+      if (elapsed >= duration * 1000) clearGuide();
+      since = performance.now();
+      timer = setInterval(paintTimer, 250);
+      paintTimer();
+    });
+    reset.addEventListener('click', () => { clearGuide(); toggle.focus(); });
+    dialog.querySelectorAll('a').forEach((link) => link.addEventListener('click', pause));
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+    dialog.addEventListener('close', () => {
+      clearGuide();
+      if (location.hash === '#calentamiento') history.replaceState(history.state, '', location.pathname + location.search);
+    });
+    function checkLink() {
+      if (location.hash === '#calentamiento') openGuide();
+    }
+    window.addEventListener('hashchange', checkLink);
+    checkLink();
+  }
+  setupWarmup();
 
   window.CaddyVivo = { show };
   const view = $('view-vivo');

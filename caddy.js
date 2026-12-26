@@ -56,6 +56,24 @@
     const txt = s.here.map((e) => `el ${shortDate(e.date)} (${golpes(e.strokes)} para salir con ${elPalo(e.club)})`).join(' y ');
     return `<p class="text-[12px] text-amber-300 mt-2 leading-snug">🏖️ Arena: aquí caíste ${txt}. Si caes otra vez: ${s.club}, cara abierta, y primero salir.</p>`;
   }
+  // Salida de los par 3 (tee3 en caddy_sync.py): en las últimas tres tarjetas, cuántas se
+  // quedaron abajo (avanzaron menos de la mitad del hoyo) y en qué hoyos. Paulo dictó el
+  // 25-dic que no la está levantando.
+  const enLista = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}` : `${xs[0] ?? ''}`);
+  const teeLow = (n) => (((data && data.tee3) || {}).byHole || []).find((h) => h.n === n && h.low.length) || null;
+  const LIFT = 'Tee bajito, bola apenas adelante del centro y roza el pasto después de la bola: el palo la levanta, tú no.';
+  function teeLowNote(n) {
+    const h = teeLow(n);
+    return h ? `<p class="text-[12px] text-rose-300 mt-2 leading-snug">🔧 Salida: ${h.low.length} de tus últimas ${h.times} se ${h.low.length === 1 ? 'quedó' : 'quedaron'} abajo (${enLista(h.low)} m). ${LIFT}</p>` : '';
+  }
+  // Lo mejor que has hecho en un hoyo, dictado por Paulo (highlights en caddy_sync.py)
+  const bestHere = (n) => ((data && data.highlights) || []).filter((x) => x.hole === n).slice(-1)[0] || null;
+  const bestSteps = (b) => b.steps.map((s) => `${s.club}${s.m ? ` de ${mYd(s.m)}` : ''}`);
+  const bestScore = (b) => ({ '-1': 'birdie', 0: 'par', 1: 'bogey' }[b.strokes - b.par] || `${b.strokes} golpes`);
+  function bestNote(n) {
+    const b = bestHere(n);
+    return b ? `<p class="text-[12px] text-emerald-300 mt-2 leading-snug">⭐ El ${shortDate(b.date)} hiciste ${bestScore(b)} aquí desde ${b.tee}: ${enLista(bestSteps(b))}.</p>` : '';
+  }
   // Palos de arena que no están en la tabla de distancias (el 60°: la guía no lo trae)
   const sandExtras = () => (((data && data.sand) || {}).byClub || []).filter((c) => !bag.some((b) => b.name === c.club)).map((c) => `
       <div class="flex items-center gap-2">
@@ -634,6 +652,10 @@
     const short = (h.len || 0) - (h.tee || 0);
     // En los hoyos para atacar del grupo se tira a la bandera; en los demás, al centro
     const attack = (groupHole(h.n) || {}).mode === 'ataca';
+    const lowHere = teeLow(h.n);
+    if (short >= 12 && lowHere && lowHere.low.length * 2 >= lowHere.times) {
+      return `Tu salida promedia ${mYd(h.tee)} en un hoyo de ${mYd(h.len)}, y buena parte es porque se te queda abajo. Primero contacto limpio: el palo del plan ya trae uno de más.`;
+    }
     if (short >= 12) {
       return `Te quedas corto: tu salida promedia ${mYd(h.tee)} y el hoyo mide ${mYd(h.len)}. Toma un palo más y ${attack ? 'apunta a la bandera: con ese palo ya llegas' : 'apunta al centro del green, no a la bandera'}.`;
     }
@@ -645,6 +667,89 @@
       : `Es de tus hoyos buenos. Repite la rutina: centro del green y dos putts. Tu meta aquí es ${metaOf(h)}.`;
   }
 
+  // ---------- rondas por vuelta ----------
+  // La Huerta es de 9 hoyos: una tarjeta larga se separa en sus vueltas completas de 9 y, si
+  // sobran hoyos, lo que quedó de la última. Las demás rondas se quedan como están.
+  const laps = () => data.rounds.flatMap((r) => {
+    const nines = r.nines || [];
+    if (!nines.length || r.course || r.excluded) return [r];
+    const lap = (holes, strokes, par) => ({ ...r, nines: undefined, holes, strokes, par, overPerHole: Math.round(((strokes - par) / holes) * 100) / 100 });
+    const rest = r.holes - 9 * nines.length;
+    const out = nines.map((v) => lap(9, v, data.par9));
+    if (rest > 0) out.push(lap(rest, r.strokes - nines.reduce((a, v) => a + v, 0), r.par - data.par9 * nines.length));
+    return out;
+  });
+  // Tu mejor vuelta de 9 en La Huerta; si la igualaste, vienen todas
+  const bestLaps = (all = laps()) => {
+    const nine = all.filter((r) => r.holes === 9 && !r.excluded && !r.course);
+    const min = Math.min(...nine.map((r) => r.strokes));
+    return nine.filter((r) => r.strokes === min);
+  };
+
+  // ---------- tus últimas salidas ----------
+  function renderRecent() {
+    const t = data.tee3;
+    if (!t || !t.n) return '';
+    const cards = data.rounds.filter((r) => !r.course && !r.excluded && t.dates.includes(r.date));
+    const lows = t.byHole.filter((h) => h.low.length);
+    const top = Math.max(...t.byHole.map((h) => h.times), 1);
+    const detail = (r) => {
+      const nines = r.nines || [];
+      const restH = r.holes - 9 * nines.length;
+      const parts = nines.map((v) => `${v} en 9`);
+      if (nines.length && restH) parts.push(`${r.strokes - nines.reduce((a, v) => a + v, 0)} en ${restH}`);
+      return parts.join(' + ');
+    };
+    const b = ((data.highlights || []).filter((x) => t.dates.includes(x.date))).slice(-1)[0];
+    return `
+      <div class="cd-card cd-reveal" id="cdRecent">
+        <div class="cd-kicker">Tus últimas salidas · La Huerta</div>
+        <div class="space-y-1.5 mt-2">
+          ${cards.map((r) => `
+            <div class="flex items-center justify-between gap-2 bg-[#0a2019] rounded-xl px-3 py-2">
+              <span class="text-xs font-bold text-white">${shortDate(r.date)} <span class="font-normal cd-muted">· ${r.holes} hoyos</span></span>
+              <span class="text-right"><b class="text-white cd-big">${r.strokes}</b>${detail(r) ? `<span class="text-[11px] cd-muted"> golpes · ${detail(r)}</span>` : '<span class="text-[11px] cd-muted"> golpes</span>'}</span>
+            </div>`).join('')}
+        </div>
+
+        <p class="text-sm font-bold text-white mt-4">🔧 A corregir: la salida de los par 3</p>
+        <p class="text-[12px] text-slate-200 mt-1 leading-snug">${t.note ? `Tu nota del ${shortDate(t.note.date)}: «${t.note.text}». ` : ''}${t.low
+          ? `De ${t.n} salidas que midió el reloj, <b class="text-rose-300">${t.low} se ${t.low === 1 ? 'quedó' : 'quedaron'} abajo</b> (menos de la mitad del hoyo), en ${lows.length === 1 ? 'el hoyo' : 'los hoyos'} ${enLista(lows.map((h) => h.n))}. Al green llegaron ${t.green}.`
+          : `De ${t.n} salidas que midió el reloj, ninguna se quedó abajo. Al green llegaron ${t.green}.`}</p>
+        <div class="flex items-end gap-1.5 h-28 mt-3" role="img" aria-label="Salidas abajo por hoyo: ${t.byHole.map((h) => `hoyo ${h.n}, ${h.low.length} de ${h.times}`).join('; ')}">
+          ${t.byHole.map((h) => `
+            <div class="flex-1 flex flex-col items-center justify-end h-full">
+              <span class="text-[10px] font-bold ${h.low.length ? 'text-rose-300' : 'text-slate-300'} cd-big">${h.low.length} de ${h.times}</span>
+              <div class="w-full rounded-t-md overflow-hidden flex flex-col justify-end bg-emerald-800/70 mt-0.5" style="height:${(h.times / top) * 58}%">
+                <div class="w-full bg-rose-400" style="height:${h.times ? (h.low.length / h.times) * 100 : 0}%"></div>
+              </div>
+              <span class="text-[11px] font-bold text-white mt-1">${h.n}</span>
+              <span class="text-[9px] cd-muted">${h.len} m</span>
+            </div>`).join('')}
+        </div>
+        <p class="text-[10px] cd-muted mt-1">Rojo = se quedó abajo. Debajo, el hoyo y su largo.</p>
+        ${t.low ? `<p class="text-[12px] text-slate-200 mt-2 leading-snug">Cuando sí la levantas, quedas a ${mYd(t.cleanLeft)} de la bandera en promedio. Falta contacto, no palo.</p>` : ''}
+        <ol class="mt-2 space-y-1.5 text-[12px] text-slate-200 leading-snug">
+          <li><b class="text-emerald-300">1.</b> Tee bajito y la bola apenas adelante del centro.</li>
+          <li><b class="text-emerald-300">2.</b> No trates de levantarla: la inclinación de la cara del palo la sube.</li>
+          <li><b class="text-emerald-300">3.</b> Pasa el peso al pie de adelante y roza el pasto después de la bola.</li>
+        </ol>
+        <a href="#trainer/ficha/pasito" class="inline-block mt-2 text-[12px] font-bold text-emerald-300 underline">Practícalo en Trainer: El pasito (traslado de peso) ›</a>
+
+        ${b ? `
+        <p class="text-sm font-bold text-white mt-4">⭐ Lo mejor: ${bestScore(b)} en el hoyo ${b.hole}</p>
+        <p class="text-[11px] cd-muted">${shortDate(b.date)}, desde ${b.tee}</p>
+        <ol class="mt-2 space-y-2">
+          ${b.steps.map((s, i) => `
+            <li class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">${i + 1}</span>
+              <div class="min-w-0 flex-1"><div class="text-sm font-extrabold text-white">${s.club}</div><div class="text-[11px] cd-muted">${cap1(s.text)}</div></div>
+              ${s.m ? `<div class="text-sm font-bold text-white cd-big shrink-0">${s.m} m · ${yd(s.m)} yd</div>` : ''}
+            </li>`).join('')}
+        </ol>` : ''}
+      </div>`;
+  }
+
   // ---------- render ----------
   function render(root) {
     const d = data;
@@ -654,7 +759,7 @@
       { key: 'short', icon: '🎯', title: 'Dentro de 30 m: rueda, no vueles', save: sv.short,
         why: `Desde 30 m (33 yd) usas ${fmt1(d.par3.insideAvg)} golpes en los par 3. Un buen jugador de tu nivel usa 3. PW rodado con golpe de putt y a embocar.` },
       { key: 'tee3', icon: '🏌️', title: 'Par 3: un palo más', save: sv.tee3,
-        why: `Tus salidas promedian ${mYd(d.par3.teeDist)} en hoyos de ${mYd(d.par3.holeLen)}. Solo ${d.par3.teeOnGreen} de ${d.par3.n} cayeron en green; ${d.par3.teeRough} se fueron al rough.` },
+        why: `Tus salidas promedian ${mYd(d.par3.teeDist)} en hoyos de ${mYd(d.par3.holeLen)}. Solo ${d.par3.teeOnGreen} de ${d.par3.nTee || d.par3.n} cayeron en green; ${d.par3.teeRough} se fueron al rough.` },
       { key: 'par4', icon: !miss.side ? '⬆️' : miss.aim === 'izquierdo' ? '↖️' : '↗️',
         title: `Par 4: salida en juego y wedge, apunta ${!miss.side ? 'al centro' : miss.aim === 'izquierdo' ? 'a la izquierda' : 'a la derecha'}`, save: sv.par4,
         why: `Promedias ${fmt1(d.par4.avgStrokes)} golpes en los par 4. En tus últimas 10 rondas, ${pct(d.fairway.percentFairwayHit)} de tus salidas cayeron en fairway, ${pct(d.fairway.percentFairwayLeft)} se fueron a la izquierda y ${pct(d.fairway.percentFairwayRight)} a la derecha.` },
@@ -669,9 +774,10 @@
     const noData = (d.strokesGained || []).filter((s) => s.you == null).map((s) => s.name);
 
     const updated = new Date(d.updated);
-    // La mejor ronda de 9 hoyos que sí fue tu juego, en La Huerta
-    const bestRound = d.rounds.filter((r) => r.holes === 9 && !r.excluded && !r.course)
-      .reduce((b, r) => (!b || r.strokes < b.strokes ? r : b), null);
+    // Cada vuelta por separado, y la mejor de 9 hoyos que sí fue tu juego, en La Huerta
+    const byLap = laps();
+    const best = bestLaps(byLap);
+    const bestRound = best[0] || null;
     const updatedTxt = `${updated.getDate()}-${MONTHS[updated.getMonth()]}-${updated.getFullYear()}`;
 
     root.innerHTML = `
@@ -702,6 +808,8 @@
         </div>
         <p class="text-[11px] cd-muted mt-3 leading-snug"><b class="text-slate-200">Par personal</b>: lo que alguien con tu handicap debería tirar en 9 hoyos de ${d.course.name} (par ${d.par9} más los golpes que te da tu handicap). Cada vez que lo igualas, tu handicap baja.</p>
       </div>
+
+      ${renderRecent()}
 
       ${renderGroup()}
 
@@ -812,13 +920,13 @@
       <!-- 5. Progreso -->
       <div class="cd-card cd-reveal">
         <div class="cd-kicker">Tu progreso</div>
-        <p class="text-sm text-white font-semibold mt-1">Golpes sobre par por hoyo en cada ronda (más bajo es mejor)</p>
+        <p class="text-sm text-white font-semibold mt-1">Golpes sobre par por hoyo en cada vuelta (más bajo es mejor)</p>
         <div id="cdProgress" class="overflow-x-auto overflow-y-hidden mt-3">
-        <div class="flex items-end gap-2 h-36" style="min-width:${d.rounds.length * 38}px">
-          ${d.rounds.map((r) => {
-            const max = Math.max(...d.rounds.map((x) => x.overPerHole || 0), 1);
+        <div class="flex items-end gap-2 h-36" style="min-width:${byLap.length * 38}px">
+          ${byLap.map((r) => {
+            const max = Math.max(...byLap.map((x) => x.overPerHole || 0), 1);
             const off = r.excluded || r.course;
-            const isBest = r === bestRound;
+            const isBest = best.includes(r);
             return `<div class="flex-1 min-w-0 flex flex-col items-center justify-end h-full" title="${off ? (r.excluded || r.course) : ''}">
               <span class="text-[10px] font-bold ${r.excluded ? 'text-slate-500 line-through' : 'text-slate-100'} cd-big">+${fmt1(r.overPerHole)}</span>
               ${isBest ? '<span class="text-[11px] cd-pop" aria-label="Tu mejor ronda de 9 hoyos">🏆</span>' : ''}
@@ -828,9 +936,10 @@
           }).join('')}
         </div>
         </div>
-        ${bestRound ? `<p class="text-[11px] text-emerald-300 mt-2">🏆 Tu mejor ronda de 9 hoyos: ${bestRound.strokes} golpes el ${shortDate(bestRound.date)} (par ${bestRound.par}).</p>` : ''}
+        ${bestRound ? `<p class="text-[11px] text-emerald-300 mt-2">🏆 Tu mejor ronda de 9 hoyos: ${bestRound.strokes} golpes el ${enLista([...new Set(best.map((r) => shortDate(r.date)))])} (par ${bestRound.par}).</p>` : ''}
         ${d.rounds.some((r) => r.excluded) ? `<p class="text-[11px] text-slate-400 mt-2">Barra gris punteada: ${d.rounds.filter((r) => r.excluded).map((r) => `${shortDate(r.date)} · ${r.excluded}`).join('; ')}. Garmin sí la contó en tu handicap; el Caddy la deja fuera de tus promedios y distancias.</p>` : ''}
         ${d.rounds.some((r) => r.followedPlan) ? `<p class="text-[11px] text-emerald-300/90 mt-1">★ plan: ${d.rounds.filter((r) => r.followedPlan).map((r) => `${shortDate(r.date)} · ${r.strokes} golpes, ${r.followedPlan}`).join('; ')}.</p>` : ''}
+        ${d.rounds.some((r) => r.nines) ? `<p class="text-[11px] text-slate-300 mt-1">Tarjetas de más de 9 hoyos, separadas por vuelta. Vueltas completas de 9: ${d.rounds.filter((r) => r.nines).map((r) => `${shortDate(r.date)} · ${enLista(r.nines)}`).join('; ')}. Cuentan en tu promedio.</p>` : ''}
         ${d.rounds.some((r) => r.course) ? '<p class="text-[11px] text-sky-300/80 mt-1">Barra azul: ronda en otro campo.</p>' : ''}
         <p class="text-[11px] cd-muted mt-2">Para bajar tu handicap, esta barra tiene que llegar a +${fmt1((d.personalPar9 - d.par9) / 9)} por hoyo (tu par personal).</p>
       </div>
@@ -887,6 +996,8 @@
           </div>
           <p class="text-[11px] cd-muted mt-2">Dificultad ${h.index} de 18 (1 es el más difícil) · jugado ${h.times} veces</p>
           <p class="text-sm text-slate-100 mt-2 leading-snug">💬 ${holeTip(h)}</p>
+          ${teeLowNote(h.n)}
+          ${bestNote(h.n)}
           ${sandHoleNote(h.n)}
         </div>
       </div>
@@ -1450,8 +1561,7 @@
       try { localStorage.setItem(COURSE_KEY, key); } catch (e) { /* nada */ }
     },
     summary() {
-      const best = data.rounds.filter((r) => r.holes === 9 && !r.excluded && !r.course)
-        .reduce((b, r) => (!b || r.strokes < b.strokes ? r : b), null);
+      const best = bestLaps()[0];
       return { handicap: fmt1(data.handicap), ch18: ch18Huerta(), best9: best ? best.strokes : null, miss: teeMiss() };
     },
     courses() {
@@ -1464,6 +1574,16 @@
     },
     driver: () => withScale(1, driverTee),
     sand: (hole) => sandInfo(hole),
+    // Consejo de salida en par 3; con hoyo de La Huerta, cuántas se quedaron abajo ahí
+    teeTip(hole) {
+      if (!data.tee3 || !data.tee3.low) return '';
+      const h = teeLow(hole);
+      return `${h ? `Aquí ${h.low.length} de tus últimas ${h.times} salidas se ${h.low.length === 1 ? 'quedó' : 'quedaron'} abajo. ` : ''}${LIFT}`;
+    },
+    bestTip(hole) {
+      const b = bestHere(hole);
+      return b ? `El ${shortDate(b.date)} hiciste ${bestScore(b)} aquí desde ${b.tee}: ${enLista(bestSteps(b))}.` : '';
+    },
     shortDate,
     club(name, f) {
       const c = bag.find((x) => x.name === name);

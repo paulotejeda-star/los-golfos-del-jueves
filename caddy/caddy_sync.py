@@ -63,11 +63,13 @@ FOLLOWED_PLAN = {("2026-12-12", 2): "seguiste el plan al pie de la letra"}
 # tarjeta y al progreso, sin palo.
 # 10-dic, las dos vueltas (44 y 43, con el grupo del jueves): M4 de salida en el 1 y el 6, las
 # cuatro muy bien pegadas (dictado del mismo día). El reloj solo midió la del 6 en la 1ª vuelta.
+# 26-dic (tarjeta de 18 = dos vueltas): Driver en el 1 y el 6 de las dos (dictado del mismo día).
 DRIVER_ROUNDS = {("2026-11-18", 1), ("2026-11-22", 1), ("2026-11-22", 2),
                  ("2026-12-01", 1), ("2026-12-01", 2),
                  ("2026-12-02", 1), ("2026-12-02", 2),
                  ("2026-12-05", 1), ("2026-12-05", 2),
-                 ("2026-12-10", 1), ("2026-12-10", 2)}
+                 ("2026-12-10", 1), ("2026-12-10", 2),
+                 ("2026-12-26", 1)}
 # Tarjeta del grupo cuando el reloj perdió hoyos: (fecha, ronda del día) → (hoyos, golpes).
 # 10-dic, 2ª vuelta: el reloj se reinició, guardó 8 hoyos (37 golpes) sin golpe por golpe y
 # perdió el 9. La tarjeta del grupo dice 43 (87 = 44 + 43), con 4 en el último hoyo. Decisión de
@@ -88,7 +90,9 @@ HOME_HOLES = 9
 # Driver solo la del hoyo 6 de la 2ª vuelta (177 m) salió bien; 52, 67 y 72 m fueron malas.
 # 5-dic, 2ª vuelta, hoyo 6: la bola pegó en un árbol y regresó (34 m). No mide al Driver.
 MISHIT_TEE = {("2026-12-01", 1, 1), ("2026-12-01", 1, 6), ("2026-12-01", 2, 1),
-              ("2026-12-05", 2, 6)}
+              ("2026-12-05", 2, 6),
+              # 26-dic: 3 de las 4 salidas mal pegadas (91, 91 y 93 m); la buena, r10, 185 m.
+              ("2026-12-26", 1, "r1"), ("2026-12-26", 1, "r6"), ("2026-12-26", 1, "r15")}
 # Salidas que el reloj no midió: grabó un solo golpe, de la salida a la bandera, y la tarjeta
 # trae más golpes. Ese «golpe» mide lo que mide el hoyo, no la salida: no entra a la distancia
 # del palo ni a las distancias del hoyo (los golpes de la tarjeta sí cuentan).
@@ -97,13 +101,36 @@ MISHIT_TEE = {("2026-12-01", 1, 1), ("2026-12-01", 1, 6), ("2026-12-01", 2, 1),
 # (el reloj lo grabó como 10): 210 m de salida a bandera con 7 en la tarjeta.
 # En par 3 el mismo patrón (un golpe de la salida a la bandera y 4 o más en la tarjeta) sigue
 # contando como salida al green: está sin revisar (p. ej. 10-dic, 1ª vuelta, hoyo 7).
-UNMEASURED_TEE = {("2026-12-02", 1, 1), ("2026-12-09", 1, 1)}
+#
+# «rNN» = número de hoyo que grabó el reloj. Se usa cuando la misma tarjeta trae el hoyo dos
+# veces (en La Huerta, r1 y r10 son el hoyo 1) y la nota es solo de una de las dos.
+# 20-dic, r10 (hoyo 1): 238 m de salida a bandera con 5 en la tarjeta.
+# Par 3 del 16, 20 y 23-dic: un solo golpe que acaba a 0 m de la bandera y 4 o 5 en la tarjeta.
+# Paulo dictó el 25-dic que en ninguna salida de par 3 está llegando bien al green, así que ese
+# «green» es el reloj cerrando el hoyo. (Los casos de par 3 anteriores al 16-dic siguen igual.)
+# 26-dic (84 = 44 + 40): lo mismo en el 4 de la 1ª vuelta (73 m, 4 golpes) y
+# en el 7 de la 2ª (r16, 106 m, 4 golpes).
+UNMEASURED_TEE = {("2026-12-02", 1, 1), ("2026-12-09", 1, 1),
+                  ("2026-12-16", 1, "r4"), ("2026-12-16", 1, "r13"),
+                  ("2026-12-20", 1, "r10"), ("2026-12-20", 1, "r11"),
+                  ("2026-12-20", 1, "r12"), ("2026-12-20", 1, "r14"),
+                  ("2026-12-23", 1, "r13"),
+                  ("2026-12-26", 1, "r4"), ("2026-12-26", 1, "r16")}
 # Golpes que el reloj guardó en el hoyo antes de jugarlo y que no son del hoyo:
 # (fecha, ronda del día, hoyo real) → número del primer golpe que sí cuenta.
 # 15-dic, hoyo 7: 3 golpes en la tarjeta y 7 en el reloj. Los 6 primeros (12:38 a 13:06)
 # salen del rough, a entre 157 y 185 m de la bandera, en un hoyo que mide 99; la salida es
 # el 7 (98 m, queda a 7 m). Sin esto la «salida» sería un golpe de 32 m.
-FIRST_SHOT = {("2026-12-15", 1, 7): 7}
+# 20-dic: la tarjeta es de 18 pero hubo más hoyos. Golpes sueltos en el 4 y el 5 (10:34 y 10:36),
+# luego 6 a 9 (10:49 a 11:26), una vuelta entera (r10 a r18, 11:48 a 13:12) y otra vez del 1 al 7
+# (13:28 a 14:38). El reloj juntó los golpes de las dos pasadas en r4 a r7: cuenta la última.
+FIRST_SHOT = {("2026-12-15", 1, 7): 7,
+              ("2026-12-20", 1, "r4"): 2, ("2026-12-20", 1, "r5"): 2,
+              ("2026-12-20", 1, "r6"): 5, ("2026-12-20", 1, "r7"): 3}
+# Hoyos en que no se sabe a cuál de las dos pasadas corresponde la tarjeta: la salida sí mide,
+# pero no entran al juego corto. 20-dic, r7: 7 en la tarjeta; por los golpes parecen 4 de la
+# primera pasada más 3 de la segunda. El total de la ronda (85) se queda como lo da Garmin.
+CARD_DOUBT = {("2026-12-20", 1, "r7")}
 # Rondas en que la salida de par 4 y 5 NO fue con el Driver: (fecha, ronda del día) → palo.
 # SECOND_CLUB: el palo del golpe que sigue a esa salida (el siguiente que registró el reloj).
 # 26-nov, las dos vueltas: salió con el Híbrido 4 y pegó el 2º golpe con la Madera 3
@@ -126,7 +153,34 @@ CLUB_NOTES = {
     ("2026-11-22", 2, 6, 1): ("Driver", round(165 * YD)),
     ("2026-12-05", 1, 6, 1): ("Driver", None),
     ("2026-12-05", 2, 6, 2): ("Madera 3", None),
+    # 23-dic, último hoyo (el 6 de la 2ª pasada, dictado el 25-dic): salida con la Madera 3 desde
+    # las marcas azules (197 m al fairway) y AW de 93 m a la orilla del green. Ver HIGHLIGHTS.
+    ("2026-12-23", 1, "r15", 1): ("Madera 3", None),
+    ("2026-12-23", 1, "r15", 2): ("AW", None),
 }
+# Rondas con palos dictados. Si no están en DRIVER_ROUNDS ni en TEE_CLUB solo cuentan los golpes
+# anotados: no se supone Driver en las demás salidas ni se quitan golpes por la pausa de 20 min
+# (el 23-dic, hoyo 9, pasaron 20:42 entre la salida que se quedó abajo y el siguiente golpe).
+NOTED_ROUNDS = {k[:2] for k in CLUB_NOTES}
+# Lo mejor de una salida, dictado por Paulo: sale en Mi plan y en la salida de ese hoyo en En vivo.
+# `m` en None = el reloj no lo registró y Paulo no dio la distancia.
+HIGHLIGHTS = [{
+    "date": "2026-12-23", "hole": 6, "par": 4, "strokes": 4, "tee": "azules",
+    "steps": [
+        {"club": "Madera 3", "m": 197, "text": "tiro perfecto, con el green a la vista"},
+        {"club": "AW", "m": 93, "text": "cruzaste y quedó en la orilla del green"},
+        {"club": "Sand 56°", "m": None, "text": "approach y la dejaste dada"},
+    ],
+}]
+# Lo que Paulo quiere corregir en la salida de los par 3 (dictado el 25-dic).
+TEE3_NOTE = {"date": "2026-12-25", "text": "no la estoy levantando"}
+# Vueltas de 9 dentro de una tarjeta más larga que no cuentan hasta que Paulo las confirme.
+# El 38 de los primeros 9 hoyos del 6-oct (tarjeta de 12) lo confirmó Paulo el 26-dic: es su
+# mejor vuelta.
+NINES_PENDING = set()
+# Salida «abajo»: avanza menos de la mitad del hoyo. Se mide en las últimas RECENT_CARDS tarjetas.
+RECENT_CARDS = 3
+LOW_TEE = 0.5
 # Cómo lo dijo Paulo, para mostrarlo mientras el palo tenga un solo golpe anotado.
 CLUB_RANGE = {"Madera 3": "de 100 a 120 m"}
 # Golpes que el reloj no registró y Paulo dictó con su distancia: palo → [(metros, campo)].
@@ -168,6 +222,11 @@ def meters(a, b):
 def mean(xs, nd=1):
     xs = list(xs)
     return round(st.mean(xs), nd) if xs else None
+
+
+def noted_hole(table, day, round_no, n, raw, *rest):
+    """Llave de la nota de un hoyo en `table`, por hoyo real o por el número del reloj («rNN»)."""
+    return next((k for k in ((day, round_no, n, *rest), (day, round_no, f"r{raw}", *rest)) if k in table), None)
 
 
 def drop_stale(sh):
@@ -238,6 +297,10 @@ def main():
         if card:  # el reloj perdió hoyos: manda la tarjeta del grupo (ver CARD)
             n_holes, total = card
             par_played = sum(int(p) for p in pars[:n_holes])
+        # Vueltas completas de 9 dentro de una tarjeta más larga (La Huerta): cuentan para el promedio
+        by_num = {h["number"]: h["strokes"] for h in played}
+        nines = [sum(by_num[i] for i in block) for block in (range(1, 10), range(10, 19))
+                 if home and n_holes > 9 and (day, per_day[day]) not in NINES_PENDING and all(i in by_num for i in block)]
         rounds.append({
             "date": sc.get("formattedStartTime", sc["startTime"])[:10],
             "holes": n_holes,
@@ -247,6 +310,7 @@ def main():
             "longest": round(d.get("longestShotInMeters") or 0),
             **({} if home else {"course": snap.get("name"), "tee": sc.get("teeBox"),
                                  "perHole": [h.get("strokes") for h in sorted(sc["holes"], key=lambda h: h["number"])]}),
+            **({"nines": nines} if nines else {}),
             **({"excluded": skip} if skip else {}),
             **({"followedPlan": FOLLOWED_PLAN[(day, per_day[day])]} if (day, per_day[day]) in FOLLOWED_PLAN else {}),
         })
@@ -272,7 +336,7 @@ def main():
             n = real(raw)  # hoyo real del campo
             pin = hs.get("pinPosition")
             sh = sorted(hs.get("shots") or [], key=lambda x: x["shotOrder"])
-            first_ok = FIRST_SHOT.get((day, round_no, n), 0)
+            first_ok = FIRST_SHOT.get(noted_hole(FIRST_SHOT, day, round_no, n, raw), 0)
             sh = [x for x in sh if x["shotOrder"] >= first_ok]
             # Solo en las rondas revisadas: el 4-nov un mismo hoyo se jugó dos veces con
             # más de 20 min de diferencia y este filtro borraría golpes reales.
@@ -280,17 +344,17 @@ def main():
                 sh = drop_stale(sh)
             if not pin or not sh or not strokes.get(raw):
                 continue
-            unmeasured = (day, round_no, n) in UNMEASURED_TEE
-            if driver_round and not unmeasured:
+            unmeasured = noted_hole(UNMEASURED_TEE, day, round_no, n, raw) is not None
+            if (driver_round or (day, round_no) in NOTED_ROUNDS) and not unmeasured:
                 noted = {}
                 for x in sh:
-                    note = CLUB_NOTES.get((day, round_no, n, x["shotOrder"]))
+                    note = CLUB_NOTES.get(noted_hole(CLUB_NOTES, day, round_no, n, raw, x["shotOrder"]))
                     if note:
                         noted[x["shotOrder"]] = note[0]
                         if note[1] is not None:
                             x["meters"] = note[1]
-                tee_shot = driver_shot(sh) if int(pars[n - 1]) >= 4 else None
-                if tee_shot and not noted and (day, round_no, n) not in MISHIT_TEE:
+                tee_shot = driver_shot(sh) if driver_round and int(pars[n - 1]) >= 4 else None
+                if tee_shot and not noted and noted_hole(MISHIT_TEE, day, round_no, n, raw) is None:
                     noted[tee_shot["shotOrder"]] = TEE_CLUB.get((day, round_no), "Driver")
                     nxt = next((x for x in sh if x["shotOrder"] > tee_shot["shotOrder"]), None)
                     second = SECOND_CLUB.get((day, round_no))
@@ -319,6 +383,8 @@ def main():
                 "inside": strokes[raw] - long_shots,
                 "fairway": fairway.get(raw),
                 "unmeasured": unmeasured,
+                "doubt": noted_hole(CARD_DOUBT, day, round_no, n, raw) is not None,
+                "card": (day, round_no),
             })
 
     # Handicap de cancha (fórmula WHS) y par personal por hoyo
@@ -347,6 +413,7 @@ def main():
         V = [h for h in H if h["ok"]]
         return {
             "n": len(H),
+            "nTee": len(V),
             "avgStrokes": mean((h["strokes"] for h in H), 2),
             "holeLen": mean((h["len"] for h in V), 0),
             "teeDist": mean((h["tee"] for h in V), 0),
@@ -356,7 +423,7 @@ def main():
             "teeBunker": sum(1 for h in V if h["teeLie"] == "Bunker"),
             # Solo hoyos con la salida registrada: si el reloj no la marcó, los golpes
             # que faltan se contarían como juego corto (22-nov, hoyo 1: 1.4 → 3.3).
-            "insideAvg": mean((h["inside"] for h in V), 2),
+            "insideAvg": mean((h["inside"] for h in V if not h["doubt"]), 2),
         }
 
     p3, p4 = group(3), group(4)
@@ -370,8 +437,9 @@ def main():
     save_p4 = round(max(0, (p4["avgStrokes"] or 0) - 5.5) * n4, 1)
     save_damage = round(blowups / max(len(holes), 1) * 9 * 1.5, 1)
 
-    nine = [r for r in rounds if r["holes"] == 9 and not r.get("excluded") and not r.get("course")]
-    avg9 = mean((r["strokes"] for r in nine), 0) if nine else round((p3["avgStrokes"] * n3 + p4["avgStrokes"] * n4))
+    mine = [r for r in rounds if not r.get("excluded") and not r.get("course")]
+    nine = [r["strokes"] for r in mine if r["holes"] == 9] + [v for r in mine for v in r.get("nines", [])]
+    avg9 = mean(nine, 0) if nine else round((p3["avgStrokes"] * n3 + p4["avgStrokes"] * n4))
 
     plan = []
     for i in range(9):
@@ -387,8 +455,25 @@ def main():
             "best": min((h["strokes"] for h in H), default=None),
             "times": len(H),
             "tee": mean((h["tee"] for h in H if h["ok"]), 0),
-            "inside": mean((h["inside"] for h in H if h["ok"]), 1),
+            "inside": mean((h["inside"] for h in H if h["ok"] and not h["doubt"]), 1),
         })
+
+    # Salida de los par 3 en las últimas tarjetas: cuántas se quedaron abajo y en qué hoyos
+    cards = sorted({h["card"] for h in holes})[-RECENT_CARDS:]
+    recent3 = [h for h in holes if h["par"] == 3 and h["ok"] and h["card"] in cards]
+    low = lambda h: h["tee"] < LOW_TEE * h["len"]
+    clean = [h for h in recent3 if not low(h)]
+    tee3 = {
+        "dates": [d for d, _ in cards],
+        "n": len(recent3),
+        "low": sum(1 for h in recent3 if low(h)),
+        "green": sum(1 for h in recent3 if h["teeLie"] == "Green"),
+        "cleanLeft": mean((h["left"] for h in clean), 0),
+        "byHole": [{"n": i + 1, "len": plan[i]["len"], "times": sum(1 for h in recent3 if h["n"] == i + 1),
+                    "low": [round(h["tee"]) for h in recent3 if h["n"] == i + 1 and low(h)]}
+                   for i in range(9) if course["pars"][i] == 3],
+        "note": TEE3_NOTE,
+    }
 
     # Bolsa: distancia de cada palo. Si el reloj trae el palo marcado (3 tiros o más)
     # se usa la mediana real; si no, se estima: el palo más largo = el 10% más largo
@@ -475,6 +560,8 @@ def main():
         "strokesGained": sg,
         "par3": p3,
         "par4": p4,
+        "tee3": tee3,
+        "highlights": HIGHLIGHTS,
         "blowups": blowups,
         "savings": {"tee3": save_tee3, "short": save_short, "par4": save_p4, "damage": save_damage},
         "plan": plan,

@@ -15,9 +15,11 @@
   <link rel="stylesheet" href="/caddy.css" />
   <link rel="stylesheet" href="/caddy-vivo.css" />
   <link rel="stylesheet" href="/caddy-reloj.css" />
+  <link rel="stylesheet" href="/caddy-trainer.css" />
   <script src="/caddy.js" defer></script>
   <script src="/caddy-vivo.js" defer></script>
   <script src="/caddy-reloj.js" defer></script>
+  <script src="/caddy-trainer.js" defer></script>
   <style>
     :root {
       --bg-main: #071712;
@@ -227,9 +229,37 @@
   <!-- Main Container -->
   <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-3 space-y-4">
 
+    <!-- Acceso superior en En vivo y Mi plan, incluso con una ronda guardada. -->
+    <button type="button" id="calentar" class="cw-entry" aria-haspopup="dialog" aria-controls="cwDialog">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="18" cy="20" r="13" stroke-dasharray="24 3.23" transform="rotate(-90 18 20)"/>
+        <path d="M15 3h6m-3 0v4m9 3 2-2M18 20l5-6"/><circle cx="18" cy="20" r="1.4" fill="currentColor"/>
+      </svg>
+      <span><strong>Calentamiento</strong><small>Antes de la primera bola</small></span>
+      <b>3 min</b><span class="cw-arrow" aria-hidden="true">›</span>
+    </button>
+
     <!-- PANTALLA PRINCIPAL: Caddy en vivo (la pinta caddy-vivo.js) -->
     <section id="view-vivo" aria-label="Caddy en vivo"></section>
     <section id="view-reloj" class="hidden" aria-label="Mi reloj"></section>
+
+    <section id="view-trainer" hidden aria-labelledby="ct-title">
+      <div class="ct-header">
+        <h2 id="ct-title">Trainer de swing</h2>
+        <nav aria-label="Práctica de swing" class="ct-tabs">
+          <a href="#trainer">Biblioteca</a>
+          <a href="#trainer/sesion">Mi sesión<span id="ct-pending" hidden aria-label="en curso"></span></a>
+          <a href="#trainer/progreso">Progreso</a>
+        </nav>
+      </div>
+      <p id="ct-notice" role="alert" hidden></p>
+      <div id="ct-app" tabindex="-1">
+        <p>Preparando el trainer… Si tarda demasiado, vuelve a abrir Caddy con conexión.</p>
+      </div>
+      <span class="ct-sr" id="ct-live" role="status"></span>
+      <footer>Ejercicios de <a href="https://www.instagram.com/reel/Dc3wvltqkBS/" target="_blank" rel="noopener noreferrer">@senseidelswing ↗</a> · Voz de Paulo generada con IA. Rutinas y metas sugeridas por el trainer.
+        <br>Tu práctica se guarda en este navegador, separada de la ronda.</footer>
+    </section>
 
     <!-- Mini Live Podium Bar (dentro de Puntajes) -->
     <section id="scoreLeaders" aria-label="Líderes en vivo" class="hidden bg-[#0d261e] border border-emerald-800/60 rounded-2xl p-3 shadow-md">
@@ -539,10 +569,46 @@
     </form>
   </dialog>
 
+  <dialog id="cwDialog" closedby="any" aria-labelledby="cwTitle">
+    <div class="cw-heading">
+      <div>
+        <p class="cw-kicker">Antes de la primera bola</p>
+        <h2 id="cwTitle">Calentamiento</h2>
+      </div>
+      <button type="button" id="cwClose" aria-label="Cerrar calentamiento" autofocus>×</button>
+    </div>
+    <div class="cw-body">
+      <p class="cw-when"><strong>Empieza unos 10 min antes</strong> de tu primera bola, en la práctica o en el tee. Camina 5 min y haz esta serie una vez, de pie. Si sientes dolor, detente.</p>
+      <ol class="cw-steps" aria-label="Tres ejercicios de pie">
+        <li data-start="224">
+          <div><h3>Giro de cadera</h3><p>Separa los pies un poco más que las caderas. Eleva un talón al girar y alterna lados.</p></div>
+          <a href="https://www.youtube.com/watch?v=_CN6IunB4FU&amp;t=224s" target="_blank" rel="noopener noreferrer" aria-label="Ver giro de cadera en YouTube desde 3:44">3:44</a>
+        </li>
+        <li data-start="260">
+          <div><h3>Cadera y hombros</h3><p>Sube los codos a la altura de los hombros. Gira el pecho y la cadera juntos, de un lado al otro.</p></div>
+          <a href="https://www.youtube.com/watch?v=_CN6IunB4FU&amp;t=260s" target="_blank" rel="noopener noreferrer" aria-label="Ver giro de cadera y hombros en YouTube desde 4:20">4:20</a>
+        </li>
+        <li data-start="296">
+          <div><h3>Giro torácico inclinado</h3><p>En postura de golf, lleva la cadera atrás y flexiona las rodillas. Apoya una mano en el muslo opuesto y abre el pecho al subir el otro brazo. Alterna lados.</p></div>
+          <a href="https://www.youtube.com/watch?v=_CN6IunB4FU&amp;t=296s" target="_blank" rel="noopener noreferrer" aria-label="Ver giro torácico en YouTube desde 4:56">4:56</a>
+        </li>
+      </ol>
+      <p class="cw-source">YouTube · Rachel Lawrence · 3:44 a 6:23</p>
+      <p class="cw-after"><strong>Al terminar</strong>, haz unos swings suaves y aumenta el ritmo poco a poco. Inicia la ronda en tu Garmin justo antes del primer golpe oficial.</p>
+    </div>
+    <div class="cw-controls">
+      <button type="button" id="cwToggle"><span>Iniciar guía</span> <b>2:39</b></button>
+      <button type="button" id="cwReset" hidden>Reiniciar</button>
+      <span id="cwStatus" class="cw-sr" role="status"></span>
+    </div>
+  </dialog>
+
   <!-- Navegación principal de la app -->
   <nav class="cx-nav" aria-label="Secciones de la app">
     <button type="button" data-view="vivo" aria-current="page"><span aria-hidden="true">🎯</span><span>En vivo</span></button>
     <button type="button" data-view="plan"><span aria-hidden="true">🧭</span><span>Mi plan</span></button>
+    <button type="button" id="cwNav" aria-haspopup="dialog" aria-controls="cwDialog"><span aria-hidden="true">🏌️</span><span>Calentar</span></button>
+    <button type="button" data-view="trainer" aria-controls="view-trainer"><span aria-hidden="true">⛳</span><span>Trainer</span></button>
     <button type="button" data-view="puntajes"><span aria-hidden="true">🏆</span><span>Puntajes</span></button>
     <button type="button" data-view="reloj"><span aria-hidden="true">⌚</span><span>Mi reloj</span></button>
   </nav>
@@ -1227,15 +1293,17 @@
       document.getElementById('whatsappPreview').value = lines.join('\n');
     }
 
-    // Secciones de la app: En vivo (inicio), Mi plan y Puntajes
+    // En vivo es la vista inicial. Solo el trainer tiene navegación interna por fragmentos.
     let scoreTab = 'capture';
     function goView(view) {
       const inScore = view === 'puntajes';
+      document.getElementById('calentar').hidden = view !== 'plan' && view !== 'vivo';
       ['scoreHeader', 'scoreLeaders', 'scoreNav'].forEach((id) => document.getElementById(id).classList.toggle('hidden', !inScore));
       document.getElementById('caddyHeader').classList.toggle('hidden', inScore);
       document.getElementById('view-vivo').classList.toggle('hidden', view !== 'vivo');
       document.getElementById('tab-caddy').classList.toggle('hidden', view !== 'plan');
       document.getElementById('view-reloj').classList.toggle('hidden', view !== 'reloj');
+      document.getElementById('view-trainer').hidden = view !== 'trainer';
       ['capture', 'scorecard', 'hoyo19'].forEach((id) => {
         document.getElementById(`tab-${id}`).classList.toggle('hidden', !inScore || id !== scoreTab);
       });
@@ -1247,10 +1315,27 @@
       if (view === 'vivo' && window.CaddyVivo) window.CaddyVivo.show();
       if (view === 'plan' && window.CaddyPTC) window.CaddyPTC.show();
       if (view === 'reloj' && window.CaddyReloj) window.CaddyReloj.show();
+      if (view === 'trainer' && window.CaddyTrainer) window.CaddyTrainer.show();
       window.scrollTo({ top: 0 });
     }
+    const inTrainer = () => /^#trainer(?:[/]|$)/.test(location.hash);
+    function followTrainerLink() {
+      if (inTrainer()) goView('trainer');
+      else if (!document.getElementById('view-trainer').hidden) goView('vivo');
+    }
+    window.addEventListener('DOMContentLoaded', followTrainerLink);
+    window.addEventListener('hashchange', followTrainerLink);
     document.querySelectorAll('.cx-nav [data-view]').forEach((b) => {
-      b.addEventListener('click', () => goView(b.dataset.view));
+      b.addEventListener('click', () => {
+        if (b.dataset.view === 'trainer' && location.hash !== '#trainer') {
+          location.hash = 'trainer';
+          return;
+        }
+        if (b.dataset.view !== 'trainer' && inTrainer()) {
+          history.replaceState(history.state, '', location.pathname + location.search);
+        }
+        goView(b.dataset.view);
+      });
     });
 
     // El modo En vivo pasa tus golpes aquí solo cuando tú lo pides
