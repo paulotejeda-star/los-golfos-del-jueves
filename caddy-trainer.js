@@ -304,10 +304,23 @@
     window.addEventListener('hashchange', closeVideo);
     window.addEventListener('pagehide', closeVideo);
 
+    // Las clases se pueden consultar sin sumar intentos a la sesión.
+    function clubLesson(slug, title) {
+      return (
+        '<a class="ct-driver" href="/videos/trainer/' + slug + '/">' +
+        '<img src="/img/trainer-' + slug + '.jpg" width="416" height="288" alt="">' +
+        '<span><span class="kicker">Clase · 3:56</span><strong>' + title + '</strong>' +
+        '<span class="subtle">8 fases en cámara lenta</span></span>' +
+        '<span class="ct-driver-play" aria-hidden="true">' + play + '</span></a>'
+      );
+    }
+
     function library() {
       return (
         '<div class="ct-library">' + feature() +
-        '<section class="ct-catalog"><div class="head ct-videos"><h4>Los cinco ejercicios</h4>' + watchButton() + '</div><div class="sheet">' +
+        '<section class="ct-catalog">' +
+        clubLesson('m4', 'Driver M4') + clubLesson('qi4d-max', 'Madera 3 · Qi4D Max') +
+        '<div class="head ct-videos"><h4>Los cinco ejercicios</h4>' + watchButton() + '</div><div class="sheet">' +
         list
           .map(
             (e) =>
@@ -712,6 +725,11 @@
         window.scrollTo(0, 0);
       }
     }
+    window.addEventListener('online', () => {
+      app.querySelectorAll('.ct-driver .subtle').forEach((label) => {
+        label.textContent = '8 fases en cámara lenta';
+      });
+    });
     app.addEventListener('change', (ev) => {
       if (ev.target.id === 'ct-level') {
         db.level = Number(ev.target.value);
@@ -727,6 +745,13 @@
       }
     });
     app.addEventListener('click', (ev) => {
+      if (ev.target.closest('.ct-driver') && navigator.onLine === false) {
+        ev.preventDefault();
+        const label = ev.target.closest('.ct-driver').querySelector('.subtle');
+        label.textContent = 'Conéctate a internet para ver la clase';
+        $('live').textContent = label.textContent;
+        return;
+      }
       const button = ev.target.closest('[data-video]');
       if (button) return watch(button.dataset.video);
       const b = ev.target.closest('[data-do]');
