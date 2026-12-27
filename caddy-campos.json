@@ -538,14 +538,16 @@
    "key": "coral",
    "name": "El Coral · Coral Golf Resort",
    "city": "Ixtapaluca, Edo. de México (km 29.8 de la México-Puebla)",
-   "source": "golfpass.com/courses/22611; la ventaja por hoyo es la de hole19golf.com, golfify.io y allsquaregolf.com, que coinciden",
+   "source": "golfpass.com/courses/22611; la ventaja por hoyo es la de hole19golf.com, golfify.io y allsquaregolf.com, que coinciden; el terreno de cada hoyo (holes) se midió el 27-dic-2026 sobre la foto satelital de Esri: `w` = agua, `leave` = metros a la bandera donde dejarla antes de la laguna",
    "garmin": "Coral",
    "groupTee": "White",
    "distNote": "A 2,373 m de altura, unos 240 m más arriba que La Huerta: la bola vuela casi igual que en Puebla (1 a 2% más), así que el plan no ajusta tus palos.",
    "notes": [
     "Las blancas de aquí (6,283 yd) miden 86 yd menos que las blancas de Punta Tiburón (6,369 yd), y las amarillas (5,535 yd) 326 yd menos que las de allá (5,861 yd). En Tiburón hiciste 123 con la bola volando cerca de 10% menos; aquí vuela como en Puebla.",
     "Las reseñas de jugadores (Hole19 y Programa Destinos México) lo describen ondulado, bien cuidado y con greens rápidos: de lejos, el primer putt es para dejarla cerca, no para meterla.",
-    "No hay un mapa público con el agua, las barrancas o el fuera de límites de cada hoyo. Antes de cada salida aprieta DOWN en el reloj: ves los obstáculos y dónde dejarla antes (pestaña Mi reloj)."
+    "Es un campo de pasillos: árboles cerrados entre casi todos los hoyos. Si te metes, saca de lado; no hay hueco para el tiro de héroe.",
+    "En los hoyos de la orilla (2 al 7 y 9 al 12) las casas, la calle o el monte quedan siempre a la derecha. Si vas a fallar, falla a la izquierda, que es campo.",
+    "El agua, las trampas y las orillas de cada hoyo salen de medir la foto satelital contra la tarjeta (los 18 largos cuadran), no de un mapa del club. Confírmalo con DOWN en el reloj antes de cada salida."
    ],
    "index": [
     13,
@@ -666,7 +668,77 @@
       382
      ]
     }
-   ]
+   ],
+   "holes": {
+    "1": {
+     "t": "Dos trampas al frente del green, una a cada lado: entra por en medio."
+    },
+    "2": {
+     "w": true,
+     "leave": 112,
+     "t": "Laguna a la izquierda de la línea: de 85 a 120 m desde blancas y de 30 a 60 m desde amarillas. Pásala por la derecha."
+    },
+    "3": {
+     "w": true,
+     "t": "Laguna entre árboles frente a la salida. Para librarla: unos 130 m desde blancas y 70 m desde amarillas. Si vienes fallando el M4, déjala antes y crúzala con el segundo. Después, casas a la derecha y tres trampas antes del green."
+    },
+    "4": {
+     "t": "Casas a la derecha. Dos trampas pegadas al green."
+    },
+    "5": {
+     "w": true,
+     "t": "Laguna pegada al green, corta y a la derecha, y una trampa corta a la izquierda. Entra volando al centro; mejor largo que corto."
+    },
+    "6": {
+     "t": "Casas a la derecha y dos trampas antes del green."
+    },
+    "7": {
+     "t": "Da vuelta a la izquierda, con casas a la derecha todo el hoyo. Dos trampas al frente del green."
+    },
+    "8": {
+     "w": true,
+     "leave": 100,
+     "t": "Laguna atravesada antes del green, de 55 a 90 m de la bandera, con un paso angosto por la derecha. Deja el segundo a 100 m y crúzala con el tercero."
+    },
+    "9": {
+     "t": "Monte y árboles cerrados a la derecha. Una trampa al frente del green."
+    },
+    "10": {
+     "w": true,
+     "leave": 70,
+     "t": "Laguna pegada al frente del green, de 15 a 30 m de la bandera. Aquí no ruedes: deja la bola a 70 m y entra volando. Calle y casas a la derecha."
+    },
+    "11": {
+     "t": "Casas a la derecha todo el hoyo. Una trampa corta a la izquierda del green."
+    },
+    "12": {
+     "w": true,
+     "leave": 70,
+     "t": "Green casi isla: agua al frente, a la izquierda y atrás; la tierra firme está a la derecha. Deja la bola a 70 m y entra con el wedge completo. Si dudas, a la derecha."
+    },
+    "13": {
+     "w": true,
+     "t": "El lago del 12 queda pegado a la izquierda de la salida: apunta a la derecha del centro. Dos trampas antes del green."
+    },
+    "14": {
+     "t": "Da vuelta a la derecha entre árboles: no cortes la esquina. Dos trampas justo al frente del green."
+    },
+    "15": {
+     "t": "Dos trampas justo antes del green."
+    },
+    "16": {
+     "w": true,
+     "leave": 80,
+     "t": "Quiebra a la izquierda y el lago está justo antes del green, de 35 a 65 m de la bandera. Deja el segundo a 80 m y crúzalo con el tercero."
+    },
+    "17": {
+     "w": true,
+     "t": "El mismo lago, ahora frente a la salida. Para librarlo: unos 80 m desde blancas y 45 m desde amarillas. Una trampa corta a la izquierda del green."
+    },
+    "18": {
+     "t": "Pasillo entre árboles hasta la casa club. Dos trampas antes del green."
+    }
+   }
   }
  ]
 }

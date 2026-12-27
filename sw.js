@@ -1,4 +1,4 @@
-const CACHE_NAME = 'golfos-jueves-v22';
+const CACHE_NAME = 'golfos-jueves-v25';
 const TAILWIND_URL = 'https://cdn.tailwindcss.com/';
 const ASSETS = [
   '/',
@@ -16,6 +16,8 @@ const ASSETS = [
   '/caddy-trainer.css',
   '/caddy-trainer.json',
   '/img/trainer-campo.svg',
+  '/img/trainer-m4.jpg',
+  '/img/trainer-qi4d-max.jpg',
   '/img/reloj-portada.jpg',
   '/img/reloj-muneca.jpg',
   '/img/reloj-green.jpg',

@@ -63,6 +63,8 @@
 .vv-mode-centro { background: rgba(16, 185, 129, .10); border-color: rgba(16, 185, 129, .5); color: #a7f3d0; }
 .vv-mode-cuida { background: rgba(56, 189, 248, .10); border-color: rgba(56, 189, 248, .5); color: #bae6fd; }
 .vv-mode-largo { background: rgba(167, 139, 250, .10); border-color: rgba(167, 139, 250, .5); color: #ddd6fe; }
+.vv-mode-agua { background: rgba(14, 165, 233, .16); border-color: rgba(14, 165, 233, .75); color: #e0f2fe; }
+.vv-mode-tierra { background: rgba(16, 185, 129, .08); border-color: rgba(16, 185, 129, .4); color: #d1fae5; }
 /* Marcas de la tira (7-dic): 🛡️ cuida arriba, ⛳ par 3 largo abajo */
 .vv-dot { position: relative; }
 .vv-flag { position: absolute; right: -.45rem; font-size: .85rem; line-height: 1; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); }

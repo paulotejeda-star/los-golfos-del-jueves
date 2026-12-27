@@ -362,6 +362,22 @@
     return steps;
   }
 
+  // Agua antes del green (El Coral, 27-dic): `leave` (caddy-campos.json) = metros a la bandera
+  // donde conviene dejar la bola, antes de la laguna, para cruzarla con un golpe completo.
+  function stepsOverWater(dist, labels, leave) {
+    const st = steadyClub();
+    const full = Math.round(st.m * distScale);
+    const steps = [];
+    let left = dist;
+    while (left - leave >= 30 && steps.length < 5) {
+      const shot = Math.min(full, left - leave);
+      left -= shot;
+      steps.push({ label: labels[steps.length] || `Golpe ${steps.length + 1}`, club: shot === full ? st.name : clubExact(shot).name, shot, left });
+    }
+    steps.push({ label: 'Al green, por arriba del agua', club: clubFor(left).name, shot: left, left: 0 });
+    return steps;
+  }
+
   // ---------- tu juego en el grupo: HC del grupo en La Huerta ----------
   // /caddy-grupo.json lo llenas tú (caddy_sync.py no lo toca). H19 da el HC a 9 hoyos
   // (`holes: 9`): el Caddy lo lleva a 18 (× 2) y reparte los golpes con la dificultad de la
@@ -687,6 +703,38 @@
   };
 
   // ---------- tus últimas salidas ----------
+  // Última práctica que dictó Paulo con ese palo (practice en caddy_sync.py)
+  const lastPractice = (club) => (data.practice || []).filter((p) => p.club === club).slice(-1)[0] || null;
+  const practiceText = (p) => `los primeros ${p.warm} salieron muy mal y de los siguientes ${p.next}, ${p.good} fueron derechos, de ${p.yd[0]} a ${p.yd[1]} yd (${Math.round(p.yd[0] * YD2M)} a ${Math.round(p.yd[1] * YD2M)} m)`;
+  // Driver (27-dic): salidas que midió el reloj en las últimas tarjetas y la práctica dictada
+  function renderDrives() {
+    const dr = data.drives || [];
+    const p = lastPractice('Driver');
+    if (!dr.length && !p) return '';
+    const good = dr.filter((x) => !x.bad);
+    const bad = dr.filter((x) => x.bad).map((x) => x.m);
+    const top = Math.max(...dr.map((x) => x.m), 1);
+    const days = [...new Set(dr.map((x) => x.date))].map(shortDate);
+    const c = (data.clubs || []).find((x) => x.name === 'Driver');
+    const med = c && c.dictated && c.dictated.median;
+    return `
+        <p class="text-sm font-bold text-white mt-4">🏌️ Tu Driver M4</p>
+        ${dr.length ? `
+        <p class="text-[12px] text-slate-200 mt-1 leading-snug">De ${dr.length} salidas que midió el reloj (${enLista(days)}), <b class="${bad.length ? 'text-rose-300' : 'text-emerald-300'}">${good.length} ${good.length === 1 ? 'salió' : 'salieron'} bien</b>${bad.length ? `. Las cortas quedaron entre ${Math.min(...bad)} y ${Math.max(...bad)} m` : ''}.${med ? ` Tu mediana cuando la pegas bien: ${mYd(med)}.` : ''}</p>
+        <div class="flex items-end gap-1.5 h-28 mt-3" role="img" aria-label="Salidas con Driver: ${dr.map((x) => `${shortDate(x.date)}, hoyo ${x.hole}, ${x.m} metros`).join('; ')}">
+          ${dr.map((x) => `
+            <div class="flex-1 flex flex-col items-center justify-end h-full">
+              <span class="text-[10px] font-bold ${x.bad ? 'text-rose-300' : 'text-emerald-300'} cd-big">${x.m} m</span>
+              <div class="w-full rounded-t-md mt-0.5 ${x.bad ? 'bg-rose-400' : 'bg-emerald-500'}" style="height:${(x.m / top) * 58}%"></div>
+              <span class="text-[11px] font-bold text-white mt-1">${x.hole}</span>
+              <span class="text-[9px] cd-muted">${shortDate(x.date)}</span>
+            </div>`).join('')}
+        </div>
+        <p class="text-[10px] cd-muted mt-1">Verde = bien pegada, rojo = corta. Debajo, el hoyo y el día.</p>` : ''}
+        ${p ? `
+        <p class="text-[12px] text-slate-200 mt-2 leading-snug"><b class="text-white">Práctica del ${shortDate(p.date)}, ${p.shots} tiros:</b> ${practiceText(p)}. El tiro lo tienes: te costó ${p.warm} encontrarlo, y en una vuelta de La Huerta el Driver solo sale 2 veces.</p>
+        <a href="#calentamiento" class="inline-block mt-2 text-[12px] font-bold text-emerald-300 underline">Gasta esos ${p.warm} antes de empezar: Calentamiento ›</a>` : ''}`;
+  }
   function renderRecent() {
     const t = data.tee3;
     if (!t || !t.n) return '';
@@ -735,6 +783,7 @@
           <li><b class="text-emerald-300">3.</b> Pasa el peso al pie de adelante y roza el pasto después de la bola.</li>
         </ol>
         <a href="#trainer/ficha/pasito" class="inline-block mt-2 text-[12px] font-bold text-emerald-300 underline">Practícalo en Trainer: El pasito (traslado de peso) ›</a>
+        ${renderDrives()}
 
         ${b ? `
         <p class="text-sm font-bold text-white mt-4">⭐ Lo mejor: ${bestScore(b)} en el hoyo ${b.hole}</p>
@@ -1096,7 +1145,7 @@
               </div>
             </li>`).join('')}
         </ol>
-        <p class="text-[10px] cd-muted mt-2">${/^Driver/.test(steps[0].club) ? 'Salida con el M4 a tu distancia real y al green con un palo más del que te alcanza.' : steps.length > 1 ? 'Golpes rectos con el hierro 7 y al green con un palo más del que te alcanza.' : 'Ya es un palo más del que te alcanza, porque tu fallo es quedarte corto.'} Las distancias de cada palo están en «Tu bolsa».</p>
+        <p class="text-[10px] cd-muted mt-2">${h.over ? 'Dejas la bola antes del agua y la cruzas con un golpe completo, con un palo más del que te alcanza.' : /^Driver/.test(steps[0].club) ? 'Salida con el M4 a tu distancia real y al green con un palo más del que te alcanza.' : steps.length > 1 ? 'Golpes rectos con el hierro 7 y al green con un palo más del que te alcanza.' : 'Ya es un palo más del que te alcanza, porque tu fallo es quedarte corto.'} Las distancias de cada palo están en «Tu bolsa».</p>
       </div>`;
   }
 
@@ -1228,7 +1277,9 @@
     const ch = courseHcp(tee);
     return c.pars.map((par, i) => {
       const h = { n: i + 1, par, index: c.index[i], personalPar: par + strokesOn(c.index[i], ch), len: Math.round(tee.yd[i] * YD2M) };
+      h.land = (c.holes || {})[h.n] || null; // terreno del hoyo: agua, trampas y orillas
       h.steps = courseSteps(h);
+      h.over = h.steps.some((x) => /agua/.test(x.label)); // el plan deja la bola antes del agua
       h.tee = h.steps.length ? h.steps[0].shot : h.len;
       // Golpes completos hasta tener el green a 30 m o menos + lo que de verdad gastas desde
       // ahí según Garmin (chip y putts), no los dos putts de manual.
@@ -1244,6 +1295,14 @@
     if (!bag.length) return [];
     const labels = ['Salida', 'Segundo', 'Tercero', 'Cuarto', 'Quinto', 'Sexto', 'Séptimo'];
     const cap = bag.find((c) => c.name === CAP_CLUB);
+    // Con agua antes del green: la salida de siempre (M4 en par 4 y 5) y de ahí a `leave`
+    const leave = h.land && h.land.leave;
+    const d = driverTee();
+    if (leave && h.par === 3 && h.len - leave >= 30) return stepsOverWater(h.len, labels, leave);
+    if (leave && h.par > 3 && d && h.len - d.m - leave >= 30) {
+      const left = h.len - d.m;
+      return [{ label: labels[0], club: d.name, shot: d.m, left }, ...stepsOverWater(left, labels.slice(1), leave)];
+    }
     if (h.par === 3 && (!cap || h.len <= cap.m * distScale)) return [{ label: 'Salida al centro del green', club: clubFor(h.len).name, shot: h.len, left: 0 }];
     if (h.par === 3) return stepsFrom(h.len, labels, false);
     return longHoleSteps(h.len, labels);
@@ -1254,6 +1313,7 @@
     const steps = h.steps.length;
     const sg = `desde 30 m gastas ${fmt1(shortGame())} golpes (tu promedio en Garmin)`;
     if (h.par === 3 && steps === 1) return `${hard}Un solo golpe al centro del green, no a la bandera; ${sg}: ${fmt1(h.caddy)} golpes. Si fallas, que sea corto y al frente, donde el chip es fácil.`;
+    if (h.par === 3 && h.over) return `${hard}Dos golpes al green: el primero corto, antes del agua, y el segundo la cruza; ${sg}: ${fmt1(h.caddy)}.`;
     if (h.par === 3) return `${hard}Par 3 largo para tu bolsa: no lo fuerces con madera. Deja la bola al frente del green y entra rodando; ${sg}: ${fmt1(h.caddy)}.`;
     return `${hard}${h.full} golpe${h.full === 1 ? '' : 's'} completo${h.full === 1 ? '' : 's'} hasta el green y ${sg}: ${fmt1(h.caddy)}. ${h.steps[0] && /^Driver/.test(h.steps[0].club) ? 'Sal con el M4' : 'Sal recto'} y ${aimText()}. Tu meta con handicap es ${h.personalPar}.`;
   }
@@ -1275,11 +1335,16 @@
     const items = [
       ['🎯', 'Tu meta', `${meta} golpes, que son par ${sumOf(plan, 'par')} más los ${ch} que te da tu handicap desde las ${tee.es.toLowerCase()} (ida ${sumOf(plan.slice(0, 9), 'personalPar')}, vuelta ${sumOf(plan.slice(9), 'personalPar')}). Cuenta cada hoyo contra su meta, no contra el par.`],
     ];
+    const warm = lastPractice('Driver');
+    if (warm) items.push(['🔥', 'Antes del hoyo 1', `pega ${warm.shots} con el M4 en la práctica. El ${shortDate(warm.date)} ${practiceText(warm)}: que los malos se queden ahí y no en la primera salida. <a href="#calentamiento" class="font-bold text-emerald-300 underline">Calentamiento ›</a>`]);
     if (hard.length) items.push(['🛡️', 'Hoyos para cuidar', `${andList(hard.map((h) => `el ${h.n} (par ${h.par}, ${fmt0(h.len)} m, meta ${h.personalPar})`))} son los más difíciles de la tarjeta. Ahí un doble bogey ya le gana a tu meta: juega seguro (al fairway en los par 4 y 5, al frente del green en los par 3), nada de golpes de héroe.`]);
     if (d) items.push(['🏌️', 'Salidas', `M4 en los par 4 y 5 (tu mediana real: ${fmt0(d.m)} m) y ${aimText()}.`]);
-    if (longP3.length) items.push(['⛳', 'Par 3 largos', `${andList(longP3.map((h) => `el ${h.n} (${fmt0(h.len)} m)`))} piden más de lo que mandan 9 de cada 10 de tus golpes completos (${fmt0(reach)} m). Sal con el palo del plan, que quede al frente del green, y entra rodando: la bandera no importa.`]);
+    if (longP3.length) items.push(['⛳', 'Par 3 largos', `${andList(longP3.map((h) => `el ${h.n} (${fmt0(h.len)} m)`))} piden más de lo que mandan 9 de cada 10 de tus golpes completos (${fmt0(reach)} m). Sal con el palo del plan, que quede al frente del green, y entra rodando: la bandera no importa.${longP3.some((h) => h.over) ? ` En el ${andList(longP3.filter((h) => h.over).map((h) => String(h.n)))} no: hay agua en medio, déjala antes y crúzala con el segundo.` : ''}`]);
+    const wet = plan.filter((h) => h.land && h.land.w);
+    const over = wet.filter((h) => h.over).map((h) => String(h.n));
+    if (over.length) items.push(['🌊', 'Agua', `en ${wet.length} hoyos: ${andList(wet.map((h) => String(h.n)))}. En ${over.length > 1 ? 'los hoyos' : 'el hoyo'} ${andList(over)} el plan deja la bola antes de la laguna y la cruza con un golpe completo. Abre cada hoyo abajo para ver dónde está.`]);
     if (p5.length) items.push(['🧭', 'Par 5', `los hoyos ${andList(p5.map((h) => String(h.n)))} piden ${Math.min(...p5full) === Math.max(...p5full) ? Math.min(...p5full) : `${Math.min(...p5full)} a ${Math.max(...p5full)}`} golpes completos hasta el green. El segundo no es para llegar: es para avanzar recto con el ${steadyClub().name.toLowerCase()}.`]);
-    items.push(['🟢', 'Desde 30 m', `gastas ${fmt1(shortGame())} golpes en promedio${chip ? `, y el chip es lo que más te cuesta en Garmin (${fmt1(chip.you).replace('-', '−')} golpes ganados contra ${fmt1(chip.group).replace('-', '−')} de tu grupo)` : ''}. PW rodado como putt; levanta la bola solo si hay arena en medio.`]);
+    items.push(['🟢', 'Desde 30 m', `gastas ${fmt1(shortGame())} golpes en promedio${chip ? `, y el chip es lo que más te cuesta en Garmin (${fmt1(chip.you).replace('-', '−')} golpes ganados contra ${fmt1(chip.group).replace('-', '−')} de tu grupo)` : ''}. PW rodado como putt; levanta la bola solo si hay arena o agua en medio.`]);
     items.push(['🏖️', 'Arena', `${sand.club}, cara abierta, y primero salir.${sand.why}`]);
     if (data.blowups) items.push(['🛟', 'Cero desastres', `${data.blowups} de tus ${data.holesWithShots} hoyos en Garmin terminaron en 4 o más sobre par. Detrás de un árbol o en problema, saca de lado al fairway con un golpe corto.`]);
     (c.notes || []).forEach((n) => items.push(['📍', 'Este campo', n]));
@@ -1477,7 +1542,8 @@
           </div>
           <p class="text-[11px] cd-muted mt-2">Dificultad ${h.index} de 18 (1 es el más difícil) · te da ${h.personalPar - h.par} golpe${h.personalPar - h.par === 1 ? '' : 's'}</p>
           ${h.flags.cuida ? `<div class="cd-badge cd-badge-cuida"><b>🛡️ Cuida</b> Es de los 3 más difíciles de la tarjeta: tu meta es ${h.personalPar} y un doble bogey ya le gana. ${h.par === 3 ? 'Al frente del green' : 'Bola al fairway y recto'}, nada de golpes de héroe.</div>` : ''}
-          ${h.flags.long ? `<div class="cd-badge cd-badge-largo"><b>⛳ Par 3 largo</b> ${fmt0(h.len)} m: más de lo que mandan 9 de cada 10 de tus golpes (${fmt0(fullReach())} m). Que quede al frente del green y entra rodando; la bandera no importa.</div>` : ''}
+          ${h.flags.long ? `<div class="cd-badge cd-badge-largo"><b>⛳ Par 3 largo</b> ${fmt0(h.len)} m: más de lo que mandan 9 de cada 10 de tus golpes (${fmt0(fullReach())} m). ${h.land && h.land.w ? 'Aquí ojo con el agua.' : 'Que quede al frente del green y entra rodando; la bandera no importa.'}</div>` : ''}
+          ${h.land ? `<div class="cd-badge ${h.land.w ? 'cd-badge-agua' : 'cd-badge-tierra'}"><b>${h.land.w ? '🌊 Agua' : '🌳 El terreno'}</b> ${h.land.t}</div>` : ''}
           ${current.last && current.last.perHole[h.n - 1] ? `<p class="text-[11px] mt-1 ${current.last.perHole[h.n - 1] > h.personalPar ? 'text-rose-300' : 'text-emerald-300'}">Tu ronda del ${shortDate(current.last.date)}: ${current.last.perHole[h.n - 1]} golpes en este hoyo</p>` : ''}
           <p class="text-sm text-slate-100 mt-2 leading-snug">💬 ${courseTip(h, ch)}</p>
         </div>
@@ -1569,7 +1635,7 @@
         holes: data.plan.map((h) => ({ n: h.n, par: h.par, len: h.len, index: h.index, personalPar: h.personalPar, avg: h.avg, group: groupHole(h.n) })) };
       return [huerta].concat(campos.map((c) => ({
         key: c.key, name: c.name, short: shortName(c.name), factor: c.distFactor || 1, tee: pickTee(c).es, reach: fullReach(),
-        holes: withScale(c.distFactor, () => coursePlan(c, pickTee(c))).map((h) => ({ n: h.n, par: h.par, len: h.len, index: h.index, personalPar: h.personalPar, avg: null, cuida: h.flags.cuida, long: h.flags.long })),
+        holes: withScale(c.distFactor, () => coursePlan(c, pickTee(c))).map((h) => ({ n: h.n, par: h.par, len: h.len, index: h.index, personalPar: h.personalPar, avg: null, cuida: h.flags.cuida, long: h.flags.long, land: h.land, over: h.over })),
       })));
     },
     driver: () => withScale(1, driverTee),

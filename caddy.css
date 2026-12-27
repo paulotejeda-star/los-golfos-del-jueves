@@ -46,6 +46,8 @@
 .cd-badge b { display: block; color: #fff; font-size: .85rem; }
 .cd-badge-cuida { background: rgba(56, 189, 248, .10); border-color: rgba(56, 189, 248, .5); color: #bae6fd; }
 .cd-badge-largo { background: rgba(167, 139, 250, .10); border-color: rgba(167, 139, 250, .5); color: #ddd6fe; }
+.cd-badge-agua { background: rgba(14, 165, 233, .16); border-color: rgba(14, 165, 233, .75); color: #e0f2fe; }
+.cd-badge-tierra { background: rgba(16, 185, 129, .08); border-color: rgba(16, 185, 129, .4); color: #d1fae5; }
 .cd-hole-btn[aria-pressed="true"] { background: #10b981; color: #052e22; border-color: #34d399; transform: translateY(-2px); box-shadow: 0 6px 18px -6px rgba(16, 185, 129, .7); }
 
 /* Modo de cada hoyo en el juego del grupo: ataca, al centro, cuida */

@@ -1,6 +1,6 @@
 {
  "player": "Paulo Tejeda C",
- "updated": "2026-12-26T21:22+00:00",
+ "updated": "2026-12-27T22:36+00:00",
  "handicap": 46.44,
  "courseHandicap18": 26,
  "rounds": [
@@ -319,10 +319,22 @@
     44,
     40
    ]
+  },
+  {
+   "date": "2026-12-27",
+   "holes": 18,
+   "strokes": 90,
+   "par": 58,
+   "overPerHole": 1.78,
+   "longest": 178,
+   "nines": [
+    48,
+    42
+   ]
   }
  ],
- "numRounds": 35,
- "holesWithShots": 309,
+ "numRounds": 36,
+ "holesWithShots": 327,
  "course": {
   "name": "La Huerta Golf & Hotel",
   "city": "Zerezotla",
@@ -374,29 +386,29 @@
  "par9": 29,
  "avg9": 46.0,
  "fairway": {
-  "percentFairwayLeft": 17.39,
-  "percentFairwayRight": 17.39,
+  "percentFairwayLeft": 13.04,
+  "percentFairwayRight": 21.74,
   "percentFairwayHit": 65.22
  },
  "strokesGained": [
   {
    "key": "DRIVE",
    "name": "Salida",
-   "you": -0.37,
+   "you": -0.4,
    "group": -0.46,
-   "trend": "DOWN"
+   "trend": "UP"
   },
   {
    "key": "APPROACH",
    "name": "Aproximación",
-   "you": -0.41,
+   "you": -0.39,
    "group": -0.48,
    "trend": "EVEN"
   },
   {
    "key": "CHIP",
    "name": "Chip",
-   "you": -0.71,
+   "you": -0.74,
    "group": -0.51,
    "trend": "EVEN"
   },
@@ -410,65 +422,66 @@
   {
    "key": "BUNKER",
    "name": "Bunker",
-   "you": -0.48,
+   "you": -0.47,
    "group": -0.43,
-   "trend": "UP"
+   "trend": "UNKNOWN"
   },
   {
    "key": "RECOVERY",
    "name": "Recuperación",
-   "you": -0.19,
+   "you": -0.18,
    "group": -0.35,
-   "trend": "DOWN"
+   "trend": "EVEN"
   }
  ],
  "par3": {
-  "n": 239,
-  "nTee": 215,
-  "avgStrokes": 4.91,
+  "n": 253,
+  "nTee": 226,
+  "avgStrokes": 4.9,
   "holeLen": 95.0,
   "teeDist": 70.0,
   "leftToPin": 29.0,
-  "teeOnGreen": 45,
-  "teeRough": 116,
+  "teeOnGreen": 48,
+  "teeRough": 122,
   "teeBunker": 9,
-  "insideAvg": 3.41
+  "insideAvg": 3.38
  },
  "par4": {
-  "n": 70,
-  "nTee": 58,
+  "n": 74,
+  "nTee": 61,
   "avgStrokes": 5.89,
-  "holeLen": 217.0,
-  "teeDist": 91.0,
+  "holeLen": 218.0,
+  "teeDist": 92.0,
   "leftToPin": 140.0,
   "teeOnGreen": 0,
-  "teeRough": 26,
+  "teeRough": 28,
   "teeBunker": 0,
-  "insideAvg": 2.33
+  "insideAvg": 2.34
  },
  "tee3": {
   "dates": [
-   "2026-12-20",
    "2026-12-23",
-   "2026-12-26"
+   "2026-12-26",
+   "2026-12-27"
   ],
-  "n": 28,
-  "low": 5,
-  "green": 2,
+  "n": 29,
+  "low": 7,
+  "green": 3,
   "cleanLeft": 16.0,
   "byHole": [
    {
     "n": 2,
     "len": 75,
-    "times": 5,
+    "times": 6,
     "low": []
    },
    {
     "n": 3,
     "len": 113,
-    "times": 3,
+    "times": 5,
     "low": [
-     40
+     40,
+     28
     ]
    },
    {
@@ -485,9 +498,10 @@
    },
    {
     "n": 7,
-    "len": 99,
-    "times": 4,
+    "len": 100,
+    "times": 3,
     "low": [
+     41,
      41
     ]
    },
@@ -496,15 +510,15 @@
     "len": 87,
     "times": 5,
     "low": [
+     37,
      37
     ]
    },
    {
     "n": 9,
     "len": 111,
-    "times": 4,
+    "times": 3,
     "low": [
-     28,
      21
     ]
    }
@@ -540,10 +554,68 @@
    ]
   }
  ],
- "blowups": 26,
+ "drives": [
+  {
+   "date": "2026-12-26",
+   "hole": 1,
+   "m": 91,
+   "bad": true
+  },
+  {
+   "date": "2026-12-26",
+   "hole": 6,
+   "m": 91,
+   "bad": true
+  },
+  {
+   "date": "2026-12-26",
+   "hole": 1,
+   "m": 185,
+   "bad": false
+  },
+  {
+   "date": "2026-12-26",
+   "hole": 6,
+   "m": 93,
+   "bad": true
+  },
+  {
+   "date": "2026-12-27",
+   "hole": 6,
+   "m": 178,
+   "bad": false
+  },
+  {
+   "date": "2026-12-27",
+   "hole": 1,
+   "m": 89,
+   "bad": true
+  },
+  {
+   "date": "2026-12-27",
+   "hole": 6,
+   "m": 48,
+   "bad": true
+  }
+ ],
+ "practice": [
+  {
+   "date": "2026-12-27",
+   "club": "Driver",
+   "shots": 15,
+   "warm": 4,
+   "next": 10,
+   "good": 9,
+   "yd": [
+    165,
+    190
+   ]
+  }
+ ],
+ "blowups": 27,
  "savings": {
   "tee3": 0.9,
-  "short": 2.9,
+  "short": 2.7,
   "par4": 0.8,
   "damage": 1.1
  },
@@ -553,12 +625,12 @@
    "par": 4,
    "index": 4,
    "personalPar": 6,
-   "len": 216,
-   "avg": 5.5,
+   "len": 217,
+   "avg": 5.6,
    "best": 4,
-   "times": 33,
+   "times": 35,
    "tee": 83.0,
-   "inside": 2
+   "inside": 2.0
   },
   {
    "n": 2,
@@ -566,11 +638,11 @@
    "index": 16,
    "personalPar": 4,
    "len": 75,
-   "avg": 4.7,
+   "avg": 4.6,
    "best": 3,
-   "times": 37,
+   "times": 39,
    "tee": 73.0,
-   "inside": 3.5
+   "inside": 3.4
   },
   {
    "n": 3,
@@ -580,8 +652,8 @@
    "len": 113,
    "avg": 5.5,
    "best": 3,
-   "times": 33,
-   "tee": 70.0,
+   "times": 35,
+   "tee": 68.0,
    "inside": 3.6
   },
   {
@@ -590,10 +662,10 @@
    "index": 18,
    "personalPar": 4,
    "len": 74,
-   "avg": 5.2,
+   "avg": 5.1,
    "best": 2,
-   "times": 36,
-   "tee": 51.0,
+   "times": 38,
+   "tee": 53.0,
    "inside": 3.6
   },
   {
@@ -604,9 +676,9 @@
    "len": 97,
    "avg": 4.8,
    "best": 3,
-   "times": 33,
-   "tee": 70.0,
-   "inside": 3.4
+   "times": 35,
+   "tee": 71.0,
+   "inside": 3.3
   },
   {
    "n": 6,
@@ -616,7 +688,7 @@
    "len": 216,
    "avg": 6.2,
    "best": 4,
-   "times": 37,
+   "times": 39,
    "tee": 96.0,
    "inside": 2.5
   },
@@ -625,11 +697,11 @@
    "par": 3,
    "index": 10,
    "personalPar": 4,
-   "len": 99,
+   "len": 100,
    "avg": 4.8,
    "best": 3,
-   "times": 33,
-   "tee": 86.0,
+   "times": 35,
+   "tee": 84.0,
    "inside": 3.4
   },
   {
@@ -640,8 +712,8 @@
    "len": 87,
    "avg": 4.6,
    "best": 3,
-   "times": 34,
-   "tee": 76.0,
+   "times": 36,
+   "tee": 74.0,
    "inside": 3.2
   },
   {
@@ -651,8 +723,8 @@
    "personalPar": 5,
    "len": 111,
    "avg": 4.9,
-   "best": 4,
-   "times": 33,
+   "best": 3,
+   "times": 35,
    "tee": 60.0,
    "inside": 3.1
   }
@@ -664,11 +736,11 @@
    "source": "estimado",
    "model": "M4",
    "dictated": {
-    "n": 22,
-    "median": 152,
+    "n": 23,
+    "median": 153,
     "best": 241,
     "byCourse": {
-     "La Huerta": 11,
+     "La Huerta": 12,
      "Punta Tiburón": 11
     }
    }
@@ -788,7 +860,7 @@
   "best": "Lob 60°"
  },
  "fullShots": {
-  "n": 313,
+  "n": 328,
   "p50": 79,
   "p75": 94,
   "p90": 110,

@@ -134,6 +134,11 @@
       const careful = info.group && info.group.mode === 'cuida';
       add('best', drv.name, drv.m, careful ? 'Hoyo para cuidar: tu salida real con el M4, al centro del fairway y sin buscar distancia.' : 'Tu salida real en par 4 y par 5.');
       add('safe', tee.name, tee.m, 'Si el fairway está angosto o hay problema donde cae el M4.');
+    } else if (info.over && dist - info.land.leave >= 30 && (dist - info.land.leave) * adj <= H7.m + REACH) {
+      // Agua antes del green (El Coral, 27-dic): el golpe que la deja antes de la laguna
+      const lay = (dist - info.land.leave) * adj;
+      add('best', api.exact(lay, f).name, lay, `Déjala antes del agua, a ${both(info.land.leave)} de la bandera, y crúzala con el siguiente.`);
+      if (plays <= H4.m + REACH) add('bold', api.plusOne(plays, f).name, plays, 'Por arriba del agua, solo si vienes pegando bien.');
     } else if (plays <= 30) {
       const cl = api.clock(plays, f);
       if (h.danger === 'front') {
@@ -149,8 +154,9 @@
     } else if (plays <= H7.m + REACH) {
       const e = api.exact(plays, f);
       const up = api.plusOne(plays, f);
-      if (h.danger === 'front' || (isTee && info.par === 3)) {
-        add('best', up.name, up.m, h.danger === 'front' ? 'Hay peligro enfrente: mejor pasar que quedar corto.' : 'Un palo más, porque tu fallo es quedarte corto.');
+      const wet = info.over && dist >= info.land.leave - 15; // todavía falta cruzar la laguna
+      if (h.danger === 'front' || wet || (isTee && info.par === 3)) {
+        add('best', up.name, up.m, wet ? 'Hay agua enfrente: mejor pasar que quedar corto.' : h.danger === 'front' ? 'Hay peligro enfrente: mejor pasar que quedar corto.' : 'Un palo más, porque tu fallo es quedarte corto.');
         add('bold', e.name, e.m, 'El palo justo, si vienes pegando bien.');
       } else {
         add('best', e.name, e.m, 'El palo justo para esa distancia.');
@@ -240,7 +246,8 @@
         <div class="vv-strip" role="group" aria-label="Elige hoyo">${strip}</div>
         ${g ? `<div class="vv-mode vv-mode-${g.mode}"><b>${api.modes[g.mode].icon} ${api.modes[g.mode].label}</b><span>${api.groupLine(g)}</span></div>` : ''}
         ${!g && info.cuida ? `<div class="vv-mode vv-mode-cuida"><b>🛡️ Cuida</b><span>De los 3 más difíciles: tu meta es ${info.personalPar}. ${info.par === 3 ? 'Al frente del green' : 'Bola al fairway y recto'}, nada de golpes de héroe.</span></div>` : ''}
-        ${!g && info.long ? `<div class="vv-mode vv-mode-largo"><b>⛳ Par 3 largo</b><span>Más de lo que mandan 9 de cada 10 de tus golpes (${Math.round(c.reach)} m): al frente del green y entra rodando.</span></div>` : ''}
+        ${!g && info.long ? `<div class="vv-mode vv-mode-largo"><b>⛳ Par 3 largo</b><span>Más de lo que mandan 9 de cada 10 de tus golpes (${Math.round(c.reach)} m): ${info.over ? 'hay agua en medio, déjala antes y crúzala con el segundo' : info.land && info.land.w ? 'ojo con el agua' : 'al frente del green y entra rodando'}.</span></div>` : ''}
+        ${info.land ? `<div class="vv-mode ${info.land.w ? 'vv-mode-agua' : 'vv-mode-tierra'}"><b>${info.land.w ? '🌊 Agua' : '🌳 El terreno'}</b><span>${info.land.t}</span></div>` : ''}
         <div class="vv-stats">
           <div><b class="vv-good">${metaOf(info)}</b><span>${g ? 'par neto' : 'tu meta'}</span></div>
           ${g ? `<div><b class="vv-bad">${g.cap}</b><span>tope</span></div>` : ''}

@@ -64,12 +64,14 @@ FOLLOWED_PLAN = {("2026-12-12", 2): "seguiste el plan al pie de la letra"}
 # 10-dic, las dos vueltas (44 y 43, con el grupo del jueves): M4 de salida en el 1 y el 6, las
 # cuatro muy bien pegadas (dictado del mismo día). El reloj solo midió la del 6 en la 1ª vuelta.
 # 26-dic (tarjeta de 18 = dos vueltas): Driver en el 1 y el 6 de las dos (dictado del mismo día).
+# 27-dic (90 = 48 + 42): Driver en el 1 y el 6 de las dos (dictado del mismo día). Salió mal,
+# menos la del 6 de la 1ª vuelta (178 m). La del 1 de esa vuelta no la registró el reloj.
 DRIVER_ROUNDS = {("2026-11-18", 1), ("2026-11-22", 1), ("2026-11-22", 2),
                  ("2026-12-01", 1), ("2026-12-01", 2),
                  ("2026-12-02", 1), ("2026-12-02", 2),
                  ("2026-12-05", 1), ("2026-12-05", 2),
                  ("2026-12-10", 1), ("2026-12-10", 2),
-                 ("2026-12-26", 1)}
+                 ("2026-12-26", 1), ("2026-12-27", 1)}
 # Tarjeta del grupo cuando el reloj perdió hoyos: (fecha, ronda del día) → (hoyos, golpes).
 # 10-dic, 2ª vuelta: el reloj se reinició, guardó 8 hoyos (37 golpes) sin golpe por golpe y
 # perdió el 9. La tarjeta del grupo dice 43 (87 = 44 + 43), con 4 en el último hoyo. Decisión de
@@ -92,7 +94,13 @@ HOME_HOLES = 9
 MISHIT_TEE = {("2026-12-01", 1, 1), ("2026-12-01", 1, 6), ("2026-12-01", 2, 1),
               ("2026-12-05", 2, 6),
               # 26-dic: 3 de las 4 salidas mal pegadas (91, 91 y 93 m); la buena, r10, 185 m.
-              ("2026-12-26", 1, "r1"), ("2026-12-26", 1, "r6"), ("2026-12-26", 1, "r15")}
+              ("2026-12-26", 1, "r1"), ("2026-12-26", 1, "r6"), ("2026-12-26", 1, "r15"),
+              # 27-dic: 89 m (hoyo 1, 2ª vuelta) y 48 m (hoyo 6, 2ª vuelta), las dos al rough.
+              ("2026-12-27", 1, "r10"), ("2026-12-27", 1, "r15")}
+# Salidas en que el reloj y el dictado no cuadran: no entran a la distancia del palo ni a la
+# lista de salidas con Driver hasta que Paulo diga. La del 27-dic, hoyo 6 de la 1ª vuelta (178 m
+# al fairway), la confirmó él el mismo día: fue buena y cuenta.
+TEE_PENDING = set()
 # Salidas que el reloj no midió: grabó un solo golpe, de la salida a la bandera, y la tarjeta
 # trae más golpes. Ese «golpe» mide lo que mide el hoyo, no la salida: no entra a la distancia
 # del palo ni a las distancias del hoyo (los golpes de la tarjeta sí cuentan).
@@ -115,7 +123,9 @@ UNMEASURED_TEE = {("2026-12-02", 1, 1), ("2026-12-09", 1, 1),
                   ("2026-12-20", 1, "r10"), ("2026-12-20", 1, "r11"),
                   ("2026-12-20", 1, "r12"), ("2026-12-20", 1, "r14"),
                   ("2026-12-23", 1, "r13"),
-                  ("2026-12-26", 1, "r4"), ("2026-12-26", 1, "r16")}
+                  ("2026-12-26", 1, "r4"), ("2026-12-26", 1, "r16"),
+                  # 27-dic: lo mismo en el 7 de la 1ª vuelta (101 m, 4 golpes).
+                  ("2026-12-27", 1, "r7")}
 # Golpes que el reloj guardó en el hoyo antes de jugarlo y que no son del hoyo:
 # (fecha, ronda del día, hoyo real) → número del primer golpe que sí cuenta.
 # 15-dic, hoyo 7: 3 golpes en la tarjeta y 7 en el reloj. Los 6 primeros (12:38 a 13:06)
@@ -174,6 +184,13 @@ HIGHLIGHTS = [{
 }]
 # Lo que Paulo quiere corregir en la salida de los par 3 (dictado el 25-dic).
 TEE3_NOTE = {"date": "2026-12-25", "text": "no la estoy levantando"}
+# Tiros de práctica que dicta Paulo. No entran a la distancia del palo, que sale solo de golpes en
+# el campo; se ven en «Tus últimas salidas» y en el plan de juego. `warm` = los primeros, malos;
+# `next` = los que siguieron y `good` = cuántos de esos salieron derechos, de `yd` yardas.
+# 27-dic, después de la ronda: dictó 15 tiros (4 + 10 suman 14: falta uno sin detalle). No dijo el
+# palo; por el contexto (hablaba del Driver) y la distancia va como Driver.
+PRACTICE = [{"date": "2026-12-27", "club": "Driver", "shots": 15, "warm": 4, "next": 10, "good": 9,
+             "yd": [165, 190]}]
 # Vueltas de 9 dentro de una tarjeta más larga que no cuentan hasta que Paulo las confirme.
 # El 38 de los primeros 9 hoyos del 6-oct (tarjeta de 12) lo confirmó Paulo el 26-dic: es su
 # mejor vuelta.
@@ -263,6 +280,7 @@ def main():
     rounds, holes = [], []
     full_shots, club_shots = [], defaultdict(list)
     dictated = defaultdict(list)  # palo → golpes que Paulo dictó (no entran a la tabla del plan)
+    drives = []  # salidas con el Driver que midió el reloj en La Huerta, buenas y malas
     course = None
     summaries = sorted(summaries, key=lambda s: s.get("startTime") or "")
     per_day = defaultdict(int)
@@ -354,7 +372,11 @@ def main():
                         if note[1] is not None:
                             x["meters"] = note[1]
                 tee_shot = driver_shot(sh) if driver_round and int(pars[n - 1]) >= 4 else None
-                if tee_shot and not noted and noted_hole(MISHIT_TEE, day, round_no, n, raw) is None:
+                pending = noted_hole(TEE_PENDING, day, round_no, n, raw) is not None
+                mishit = noted_hole(MISHIT_TEE, day, round_no, n, raw) is not None
+                if home and tee_shot and not pending and (day, round_no) in DRIVER_ROUNDS:
+                    drives.append({"date": day, "hole": n, "m": round(tee_shot["meters"]), "bad": mishit})
+                if tee_shot and not noted and not mishit and not pending:
                     noted[tee_shot["shotOrder"]] = TEE_CLUB.get((day, round_no), "Driver")
                     nxt = next((x for x in sh if x["shotOrder"] > tee_shot["shotOrder"]), None)
                     second = SECOND_CLUB.get((day, round_no))
@@ -562,6 +584,8 @@ def main():
         "par4": p4,
         "tee3": tee3,
         "highlights": HIGHLIGHTS,
+        "drives": [x for x in drives if x["date"] in {d for d, _ in cards}],
+        "practice": PRACTICE,
         "blowups": blowups,
         "savings": {"tee3": save_tee3, "short": save_short, "par4": save_p4, "damage": save_damage},
         "plan": plan,
